@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wf.css"></head><body><div class="frame"><div class="screen"><div class="bar"><b>lakeshore</b><div class="nav"><span class="">Overview</span><span class="">Pipeline</span><span class="">Incidents</span><span class="on">Tables</span></div><div class="sp"></div><span>shop · prod</span><span class="chip">Maya ▾</span></div><div class="body">
+<div style="font-size:12px;color:#777;margin-bottom:8px">Tables › Add table › invoices</div>
+<div class="box" style="padding:14px"><span class="n" style="left:-8px;top:-8px">1</span><div class="big" style="font-size:19px">Copying invoices: 6 of 10 chunks. Writes keep going.</div>
+<div style="margin-top:10px;height:16px;border:1.5px solid #777;border-radius:8px;overflow:hidden"><div style="width:60%;height:100%;background:#999"></div></div>
+<div style="font-size:12px;color:#666;margin-top:6px">495 of 828 rows · about 20 s left</div></div>
+<div class="row" style="margin-top:14px">
+<div class="box" style="flex:1"><span class="n" style="left:-8px;top:-8px">2</span><div class="lab">Steps</div>
+<div style="font-size:13px;line-height:2">✓ Snapshot taken at a fixed point<br>● Copying existing rows<br>○ Stream takes over from that point<br>○ Check: lake matches source exactly</div></div>
+<div class="box dash" style="width:300px"><span class="n" style="right:-8px;top:-8px">3</span><div class="lab">If capture stops midway</div><div style="font-size:12.5px;line-height:1.5">Shown as "Retaking the snapshot. Capture restarted during the copy, so the copy starts over at a new point." Not an error.</div></div>
+</div></div></div><div class="notes"><h3>Backfill</h3><p class="q">Flow 4. How far, and is the copy right?</p><ol><li><i>1</i><span>Progress in rows and time, plus the reassurance people ask for first: no downtime.</span></li><li><i>2</i><span>The steps say what happens next, ending in the check that proves the copy is exact.</span></li><li><i>3</i><span>The retake is planned for, not left to surface as an error state.</span></li></ol></div></div></body></html>

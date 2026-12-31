@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wf.css"></head><body><div class="frame"><div class="screen"><div class="bar"><b>lakeshore</b><div class="nav"><span class="">Overview</span><span class="on">Pipeline</span><span class="">Incidents</span><span class="">Tables</span></div><div class="sp"></div><span>shop · prod</span><span class="chip">Maya ▾</span></div><div class="body">
+<div style="font-size:12px;color:#777;margin-bottom:8px">Pipeline › Writer</div>
+<div class="box" style="padding:14px"><span class="n" style="left:-8px;top:-8px">1</span><div class="big" style="font-size:19px">The writer can't commit to the lake catalog.</div>
+<div style="font-size:13px;margin-top:4px">Last error, 02:14 and every 60 s since: <code>catalog connection refused (15433)</code></div></div>
+<div class="row" style="margin-top:14px">
+<div class="box" style="flex:1"><span class="n" style="left:-8px;top:-8px">2</span><div class="lab">Likely cause</div>
+<div style="font-size:13px;line-height:1.6">The catalog database isn't answering. The writer is fine and will continue by itself once it can commit.</div>
+<div style="font-size:12px;color:#666;margin-top:6px">Checked: Kafka ✓ · storage ✓ · catalog ✕</div></div>
+<div class="box" style="width:300px"><span class="n" style="right:-8px;top:-8px">3</span><div class="lab">What you can do</div>
+<div class="col" style="gap:8px;margin-top:4px"><span class="btn">Check catalog database</span><span class="btn">Restart writer…</span><span class="btn">Copy details for DB team</span></div></div>
+</div>
+<div class="box" style="margin-top:14px"><span class="n" style="left:-8px;top:-8px">4</span><div class="lab">Committed vs received, last hour</div><div class="ph" style="height:90px">two lines; gap opens at 02:14</div></div>
+<div class="box dash" style="margin-top:12px;font-size:12px;color:#666"><span class="n" style="left:-8px;top:-8px">5</span>Raw log ▸ (collapsed)</div>
+</div></div><div class="notes"><h3>Stage detail</h3><p class="q">Flow 2, step 3. Why, and should I act here?</p><ol><li><i>1</i><span>The reason as a sentence, then the raw error for people who want it.</span></li><li><i>2</i><span>A likely cause, with what was checked. Saying "the writer is fine" stops the wrong restart.</span></li><li><i>3</i><span>Actions ordered by how safe they are. Restart has an ellipsis: it opens a check first.</span></li><li><i>4</i><span>The gap between received and committed is the picture of a stuck writer.</span></li><li><i>5</i><span>Logs are there but folded away. Evidence after the answer.</span></li></ol></div></div></body></html>

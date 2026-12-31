@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wf.css"></head><body><div class="frame"><div class="screen"><div class="bar"><b>lakeshore</b><div class="nav"><span class="">Overview</span><span class="">Pipeline</span><span class="on">Incidents</span><span class="">Tables</span></div><div class="sp"></div><span>shop · prod</span><span class="chip">Maya ▾</span></div><div class="body">
+<span class="n" style="left:8px;top:10px">1</span>
+<div class="box" style="border-width:3px;border-color:#222;padding:14px"><div class="lab">Open incident · started 02:14 · 14 min</div><div class="big">orders and payments are 14 min behind. customers is current.</div></div>
+<div class="row" style="margin-top:14px">
+<div class="box" style="flex:1"><span class="n" style="right:-8px;top:-8px">2</span><div class="lab">Where it's stuck</div>
+<div class="row" style="align-items:center;gap:6px;margin:8px 0"><div class="stage">Postgres<br><small>✓</small></div><div class="arrow"></div><div class="stage">Capture<br><small>✓</small></div><div class="arrow"></div><div class="stage">Kafka<br><small>✓</small></div><div class="arrow"></div><div class="stage hot">Writer<br><small>✕ stuck</small></div></div>
+<div style="font-size:13px">The lake writer hasn't committed since 02:14. Kafka is holding 41,200 changes for it.</div>
+<div style="margin-top:10px"><span class="btn p">Open writer ›</span></div></div>
+<div class="box" style="width:250px"><span class="n" style="right:-8px;top:-8px">3</span><div class="lab">Timeline</div>
+<div style="font-size:12px;line-height:1.9">02:14 writer commit fails<br>02:15 retry 1 fails<br>02:16 freshness alert (5 min)<br>02:28 you opened this</div><div class="line" style="width:70%"></div>
+<span class="n" style="right:-8px;bottom:-8px">4</span><span class="btn" style="margin-top:6px">Copy timeline</span></div>
+</div>
+<div class="box" style="margin-top:14px"><div class="lab">Behind over time</div><div class="ph" style="height:90px">line chart: seconds behind per table, last hour</div></div>
+</div></div><div class="notes"><h3>Incident</h3><p class="q">Flow 2, step 1. Which tables, since when, and where.</p><ol><li><i>1</i><span>Lead with the impact in table names and minutes, including what is fine.</span></li><li><i>2</i><span>The map is inside the incident, already pointing at the stuck stage, with the reason in one sentence. One click to the stage.</span></li><li><i>3</i><span>A timeline builds itself from events so nobody reconstructs it at 2 a.m.</span></li><li><i>4</i><span>Copy timeline covers the hand-off branch and the status update.</span></li></ol></div></div></body></html>

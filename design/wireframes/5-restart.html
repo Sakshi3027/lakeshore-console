@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wf.css"></head><body><div class="frame"><div class="screen"><div class="bar"><b>lakeshore</b><div class="nav"><span class="">Overview</span><span class="on">Pipeline</span><span class="">Incidents</span><span class="">Tables</span></div><div class="sp"></div><span>shop · prod</span><span class="chip">Maya ▾</span></div><div class="body" style="background:#ddd;min-height:330px;padding-top:24px">
+<div class="box" style="width:520px;margin:10px auto;padding:18px;border-width:2px;border-color:#444">
+<div class="big" style="font-size:18px">Restart the writer?</div>
+<span class="n" style="left:-10px;top:40px">1</span>
+<div class="lab" style="margin-top:12px">Safety check</div>
+<div style="font-size:13px;line-height:1.9">✓ No transaction is half written. The last commit was whole.<br>✓ 41,200 changes will be read again from Kafka.<br>✓ Ones already in the lake are recognised and skipped.<br>! It will fail again until the catalog answers.</div>
+<span class="n" style="left:-10px;top:200px">2</span>
+<div class="box dash" style="margin-top:12px;font-size:12.5px">Safe to restart, but it won't fix this. Fix the catalog first, then the writer continues by itself.</div>
+<span class="n" style="left:-10px;top:270px">3</span>
+<div class="row" style="justify-content:flex-end;margin-top:16px"><span class="btn">Cancel</span><span class="btn">Restart anyway</span><span class="btn p">Check catalog</span></div>
+</div></div></div><div class="notes"><h3>Safe restart</h3><p class="q">Flow 3. Will this lose or double anything?</p><ol><li><i>1</i><span>The check answers the fear in her words: half-written, re-read, doubled. Each line maps to a lakeshore guarantee.</span></li><li><i>2</i><span>A verdict that separates safe from useful. Here the restart is harmless but pointless.</span></li><li><i>3</i><span>The useful action is primary. The one she came for is still there, never hidden, never the default.</span></li></ol></div></div></body></html>
