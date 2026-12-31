@@ -40,8 +40,29 @@ Six screens in low fidelity, each with numbered design notes. [Decisions and ope
 **Backfill**
 ![Backfill wireframe](docs/img/wf-6-backfill.png)
 
+## 4. Hi-fi prototype
+
+A clickable prototype on real lakeshore data. Open [`docs/prototype/index.html`](docs/prototype/index.html) in a browser and switch scenarios from the bar at the top. [What changed from the wireframes, and why](docs/04-prototype.md)
+
+**Overview during an incident**
+![Overview during the incident](docs/img/hf-2-overview-incident.png)
+
+**Incident: where it's stuck**
+![Incident](docs/img/hf-3-incident.png)
+
+**Writer detail: the likely cause and safe actions**
+![Writer detail](docs/img/hf-5-stage.png)
+
+**Safe restart check**
+![Safe restart](docs/img/hf-6-restart.png)
+
+**Recovery and verify**
+![Recovery and verify](docs/img/hf-7-recovery.png)
+
+**Backfill, retaking the snapshot**
+![Backfill](docs/img/hf-8-backfill.png)
+
 ## Coming next
 
-4. Hi-fi clickable prototype
 5. Usability testing
 6. Case study

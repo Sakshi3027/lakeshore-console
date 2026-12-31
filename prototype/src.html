@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lakeshore Console prototype</title>
+<style>
+:root{
+  --bg:#f4f6f5; --surface:#fff; --ink:#191919; --ink2:#5b6661; --ink3:#8a9490; --line:#e3e8e5;
+  --brand:#1f3b34; --brand2:#2c5247; --series:#257de0; --series-soft:rgba(37,125,224,.12);
+  --good:#0aac23; --good-ink:#006c10; --good-bg:#e9f7ec;
+  --warn:#fbb315; --warn-ink:#7a4f00; --warn-bg:#fff6e0;
+  --crit:#dc3c3d; --crit-ink:#a82526; --crit-bg:#fdeeee;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+button{font:inherit;cursor:pointer}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f3f2;padding:1px 5px;border-radius:4px}
+
+/* prototype bar */
+.proto{background:#111;color:#cfd6d3;font-size:12.5px;display:flex;align-items:center;gap:10px;padding:7px 18px;flex-wrap:wrap}
+.proto b{color:#fff;font-weight:600}
+.proto button{background:#2a2a2a;color:#e8ecea;border:1px solid #3a3a3a;border-radius:6px;padding:3px 10px;font-size:12px}
+.proto button.on{background:#fff;color:#111;border-color:#fff}
+.proto .sp{flex:1}
+
+/* app chrome */
+header.app{background:var(--brand);color:#fff;display:flex;align-items:center;gap:22px;padding:0 24px;height:56px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.logo svg{flex:none}
+nav.tabs{display:flex;gap:4px;height:100%}
+nav.tabs button{background:none;border:0;color:#b9cfc7;padding:0 14px;height:100%;border-bottom:3px solid transparent;font-weight:500}
+nav.tabs button:hover{color:#fff}
+nav.tabs button.on{color:#fff;border-bottom-color:#7fd1a8}
+nav.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--crit);margin-left:6px;vertical-align:1px}
+header .sp{flex:1}
+.env{font-size:12.5px;color:#b9cfc7}
+.avatar{width:30px;height:30px;border-radius:50%;background:#7fd1a8;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+
+main{max-width:1160px;margin:0 auto;padding:24px}
+main:focus{outline:none}
+.crumb{font-size:12.5px;color:var(--ink2);margin-bottom:10px}
+.crumb a{color:var(--ink2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.lab{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px}
+.grid{display:grid;gap:16px}
+.g-main{grid-template-columns:1fr 320px}
+.g-2{grid-template-columns:1fr 1fr}
+@media (max-width:900px){.g-main,.g-2{grid-template-columns:1fr}}
+
+.hero{display:flex;align-items:center;gap:16px;padding:22px 24px}
+.hero h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.015em}
+.hero p{margin:4px 0 0;color:var(--ink2)}
+.hero .badge{flex:none}
+.hero.bad{border:1.5px solid var(--crit);background:linear-gradient(0deg,#fff,#fff) padding-box}
+.hero.bad .kicker{color:var(--crit-ink)}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px 3px 8px;white-space:nowrap}
+.status svg{flex:none}
+.s-good{background:var(--good-bg);color:var(--good-ink)}
+.s-warn{background:var(--warn-bg);color:var(--warn-ink)}
+.s-crit{background:var(--crit-bg);color:var(--crit-ink)}
+.s-wait{background:#eef1f0;color:var(--ink2)}
+
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:11.5px;text-align:left;color:var(--ink2);font-weight:600;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+table.t td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.click{cursor:pointer} table.t tr.click:hover td{background:#f8faf9}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+
+.btn{border:1px solid #c9d1cd;background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn:hover{background:#f4f6f5}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.p:hover{background:var(--brand2)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:focus-visible,.stage:focus-visible,nav.tabs button:focus-visible{outline:3px solid #7fb4ef;outline-offset:2px}
+.actions{display:flex;flex-direction:column;gap:8px}
+.actions .btn{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.actions .hint{font-size:12px;color:var(--ink2);font-weight:400}
+
+/* pipeline map */
+.map{display:flex;align-items:stretch;gap:0}
+.stage{flex:1;min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 12px 11px;text-align:left;cursor:pointer;position:relative}
+.stage:hover{border-color:#b8c4bf}
+.stage .nm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+.stage .mt{font-size:11.5px;color:var(--ink2);margin-top:8px}
+.stage .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stage .st{margin-top:8px}
+.stage.cause{border:2px solid var(--crit);box-shadow:0 0 0 4px var(--crit-bg)}
+.stage.waiting .v{color:var(--ink2)}
+.conn{width:28px;flex:none;align-self:center;height:2px;background:#c9d1cd;position:relative}
+.conn:after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #c9d1cd;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.conn.stop{background:repeating-linear-gradient(90deg,#c9d1cd 0 4px,transparent 4px 8px)}
+.callout{margin-top:12px;border-radius:10px;background:var(--crit-bg);color:#5c1717;padding:10px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.callout.ok{background:var(--good-bg);color:#12391b}
+.callout.info{background:#eef4fc;color:#173a63}
+.callout.warn{background:var(--warn-bg);color:#4d3200}
+
+.mini{display:flex;gap:4px;align-items:center;margin-top:6px}
+.mini i{flex:1;height:8px;border-radius:4px;background:#d7e8dd}
+.mini i.bad{background:var(--crit)}
+.mini i.wait{background:#e3e8e5}
+
+.tl{list-style:none;margin:0;padding:0;font-size:13px}
+.tl li{display:flex;gap:10px;padding:6px 0;position:relative}
+.tl time{color:var(--ink2);font-variant-numeric:tabular-nums;width:44px;flex:none}
+.tl .d{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:#c9d1cd}
+.tl .d.bad{background:var(--crit)} .tl .d.ok{background:var(--good)} .tl .d.you{background:var(--series)}
+
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#191919;color:#fff;font-size:12px;border-radius:6px;padding:5px 8px;white-space:nowrap;transform:translate(-50%,-115%);opacity:0;transition:opacity .1s}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:2px;background:var(--series);display:inline-block}
+.legend i.th{background:none;border-top:2px dashed #b0b9b5;height:0}
+
+.promise{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;opacity:0;transform:translateY(4px);transition:all .25s}
+.promise.in{opacity:1;transform:none}
+.promise b{display:block}
+.promise span{color:var(--ink2);font-size:12.5px}
+
+.prog{height:12px;background:#e8eeeb;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--series);border-radius:6px;transition:width .35s}
+.chunks{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+.chunks i{height:22px;border-radius:5px;background:#e8eeeb;transition:background .2s}
+.chunks i.done{background:var(--series)}
+.chunks i.redo{background:repeating-linear-gradient(135deg,#f1d27d 0 5px,#fbe7b0 5px 10px)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:13.5px;color:var(--ink2)}
+.steps li.now{color:var(--ink);font-weight:600}
+.steps li.done{color:var(--ink)}
+.steps .ic{width:20px;height:20px;border-radius:50%;border:2px solid #c9d1cd;display:flex;align-items:center;justify-content:center;flex:none}
+.steps li.done .ic{background:var(--good);border-color:var(--good)}
+.steps li.now .ic{border-color:var(--series)}
+.steps li.now .ic:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--series)}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(20,30,26,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:10vh;z-index:20}
+.modal{background:#fff;border-radius:14px;width:560px;max-width:calc(100vw - 32px);padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{margin:0 0 4px;font-size:20px}
+.check{list-style:none;padding:0;margin:14px 0}
+.check li{display:flex;gap:10px;padding:7px 0;font-size:14px}
+.verdict{border-radius:10px;padding:12px 14px;font-size:14px;margin:6px 0 18px}
+.foot{display:flex;gap:8px;justify-content:flex-end}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#191919;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;z-index:30;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.muted{color:var(--ink2)}
+.row{display:flex;gap:12px;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="proto" role="region" aria-label="Prototype controls">
+  <b>Prototype</b><span>Scenario:</span>
+  <button data-scn="healthy">Healthy morning</button>
+  <button data-scn="incident">2 a.m. incident</button>
+  <button data-scn="backfill">Add a table</button>
+  <span class="sp"></span><span>Data from lakeshore chaos run, seed <span id="seedno"></span></span>
+</div>
+<header class="app">
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2 2 1 2 1" stroke="#7fd1a8" stroke-width="2.2" stroke-linecap="round"/><path d="M2 19.5c3 0 3-2 6-2s3 2 6 2 3-2 6-2 2 1 2 1" stroke="#7fd1a8" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle cx="16.5" cy="6.5" r="3" fill="#fff"/></svg>lakeshore</div>
+  <nav class="tabs" id="tabs">
+    <button data-go="overview">Overview</button>
+    <button data-go="pipeline">Pipeline</button>
+    <button data-go="incident">Incidents</button>
+    <button data-go="tables">Tables</button>
+  </nav>
+  <span class="sp"></span><span class="env">shop · production</span><div class="avatar" title="Maya">M</div>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="modal"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const DATA = __DATA__;
+document.getElementById('seedno').textContent = DATA.seed;
+
+/* ---------- state ---------- */
+const S = { scn:'healthy', view:'overview', stage:'writer', phase:'idle', backfill:null };
+// incident phases: 'stuck' -> 'catalog-checked' -> 'recovering' -> 'recovered' -> 'verified'
+
+/* ---------- icons ---------- */
+const I = {
+  good:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#0aac23"/><path d="M4.6 8.2l2.2 2.2 4.6-4.7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  crit:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#dc3c3d"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  warn:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l7 12.5H1z" fill="#fbb315"/><path d="M8 6v4" stroke="#4d3200" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="#4d3200"/></svg>',
+  wait:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#8a9490" stroke-width="1.6"/><path d="M8 4.8V8l2.2 1.4" stroke="#8a9490" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+  info:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="8" cy="8" r="7" fill="#257de0"/><path d="M8 7v4.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="4.6" r="1" fill="#fff"/></svg>',
+};
+const st = (kind, text) => `<span class="status s-${kind}">${I[kind==='wait'?'wait':kind]}${text}</span>`;
+
+/* ---------- data for the story ----------
+   Freshness follows the behaviour measured in lakeshore's chaos runs:
+   normal = the real seed-1 baseline (1 to 5 s); while the writer can't commit,
+   freshness climbs one-for-one with the clock; one commit after it resumes,
+   it drops back to the baseline. The incident is stretched from seconds to minutes. */
+const T0 = 2*3600 + 14*60;          // 02:14:00, the catalog stops answering
+const NOW = T0 + 14*60;              // 02:28, Maya opens the console
+const clock = s => { s=Math.round(s); const h=Math.floor(s/3600)%24, m=Math.floor(s/60)%60; return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); };
+function freshSeries(untilT, resumeAt){
+  const pts=[], start=T0-30*60; let i=0;
+  for(let t=start;t<=untilT;t+=30){
+    const base = DATA.baseline[i++ % DATA.baseline.length];
+    let v = base;
+    if(t>=T0 && (resumeAt==null || t<resumeAt)) v = (t-T0) + base;
+    pts.push([t,v]);
+  }
+  return pts;
+}
+let RESUME = null, RECOVER_END = null;
+
+/* ---------- chart ---------- */
+function lineChart(el, pts, o){
+  const W=el.clientWidth||700, H=o.h||170, P={l:44,r:12,t:10,b:26};
+  const x0=pts[0][0], x1=o.x1||pts[pts.length-1][0];
+  const top = Math.max(o.ymin||10, ...pts.map(p=>p[1]));
+  const ystep = [5,10,15,30,60,120,180,300,600,900,1200].find(s=>top/s<=4.5)||1800;
+  const nt = Math.ceil(top/ystep), ymax = nt*ystep*1.04;
+  const X=t=>P.l+(t-x0)/(x1-x0)*(W-P.l-P.r), Y=v=>P.t+(1-v/ymax)*(H-P.t-P.b);
+  const fmt = o.fmt || (v=>v.toFixed(0));
+  let g='';
+  for(let k=0;k<=nt;k++){const v=k*ystep; g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f0"/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#8a9490">${fmt(v)}</text>`;}
+  const step = (x1-x0)>3000?600:300;
+  for(let t=Math.ceil(x0/step)*step;t<=x1;t+=step) g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#8a9490">${clock(t)}</text>`;
+  if(o.threshold!=null) g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(o.threshold)}" y2="${Y(o.threshold)}" stroke="#b0b9b5" stroke-dasharray="4 4"/><text x="${W-P.r}" y="${Y(o.threshold)-5}" text-anchor="end" font-size="11" fill="#5b6661">alert at ${fmt(o.threshold)}</text>`;
+  (o.marks||[]).forEach(m=>{ g+=`<line x1="${X(m.t)}" x2="${X(m.t)}" y1="${P.t}" y2="${H-P.b}" stroke="${m.c||'#dc3c3d'}" stroke-width="1" stroke-dasharray="2 3"/><text x="${X(m.t)+5}" y="${P.t+11}" font-size="11" fill="${m.c||'#a82526'}">${m.label}</text>`; });
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  const area=d+`L${X(pts[pts.length-1][0])} ${Y(0)}L${X(pts[0][0])} ${Y(0)}Z`;
+  el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${g}<path d="${area}" fill="var(--series-soft)"/><path d="${d}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round"/><line class="xh" y1="${P.t}" y2="${H-P.b}" stroke="#191919" stroke-width="1" opacity="0"/><circle class="dot" r="4.5" fill="var(--series)" stroke="#fff" stroke-width="2" opacity="0"/><rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+  const svg=el.querySelector('svg'), tip=el.querySelector('.tip'), xh=svg.querySelector('.xh'), dot=svg.querySelector('.dot');
+  svg.addEventListener('mousemove',e=>{
+    const r=svg.getBoundingClientRect(), mx=(e.clientX-r.left)*W/r.width;
+    let best=pts[0]; for(const p of pts) if(Math.abs(X(p[0])-mx)<Math.abs(X(best[0])-mx)) best=p;
+    const px=X(best[0]), py=Y(best[1]);
+    xh.setAttribute('x1',px); xh.setAttribute('x2',px); xh.setAttribute('opacity',.25);
+    dot.setAttribute('cx',px); dot.setAttribute('cy',py); dot.setAttribute('opacity',1);
+    tip.style.left=(px*r.width/W)+'px'; tip.style.top=(py*r.height/H)+'px'; tip.style.opacity=1;
+    tip.innerHTML=`${clock(best[0])} · <b>${o.tipfmt?o.tipfmt(best[1]):fmt(best[1])}</b> ${o.unitword||''}`;
+  });
+  svg.addEventListener('mouseleave',()=>{tip.style.opacity=0;xh.setAttribute('opacity',0);dot.setAttribute('opacity',0);});
+}
+const dur = s => s<60 ? `${s.toFixed(s<10?1:0)} s` : `${Math.round(s/60)} min`;
+const minfmt = v => v<60? Math.round(v)+'s' : Math.round(v/60)+'m';
+
+/* ---------- derived numbers ---------- */
+function behind(){
+  if(S.scn!=='incident' || S.phase==='recovered' || S.phase==='verified') return 2.6;
+  if(S.phase==='recovering') return 2.6;
+  return NOW - T0;
+}
+const stuck = () => S.scn==='incident' && (S.phase==='stuck'||S.phase==='catalog-checked');
+const resolved = () => S.scn==='incident' && (S.phase==='recovered'||S.phase==='verified');
+
+/* ---------- views ---------- */
+const V = {};
+
+V.overview = () => {
+  const bad = stuck();
+  const b = behind();
+  const rows = ['orders','payments','customers'].map((t,i)=>{
+    const v = bad ? b : [2.1,2.4,3.2][i];
+    return `<tr class="click" data-go="${bad?'incident':'pipeline'}"><td><b>${t}</b></td><td class="num">${dur(v)} behind</td><td style="width:200px"><div class="spark" data-t="${t}"></div></td><td>${bad?st('crit','Stale'):st('good','Current')}</td></tr>`;
+  }).join('');
+  const hero = bad
+    ? `<div class="card hero bad"><div style="flex:1"><div class="kicker">${I.crit} Incident open since ${clock(T0)}</div><h1>All 3 tables are ${dur(b)} behind. The lake writer can't save new changes.</h1><p>Nothing is lost: Kafka is holding every change until the writer can commit.</p></div><button class="btn p" data-go="incident">See what's wrong</button></div>`
+    : `<div class="card hero"><div style="flex:1"><div class="kicker">${I.good} &nbsp;Everything current</div><h1>All 3 tables are current. The newest data is ${dur(b)} old.</h1><p>Checked continuously. Last change written to the lake a moment ago.</p></div></div>`;
+  const verify = resolved()&&S.phase==='verified' ? 'just now, after the incident' : 'today at 01:00';
+  return `${hero}
+  <div class="grid g-main" style="margin-top:16px">
+    <div class="card"><p class="lab">Freshness by table</p>
+      <table class="t"><thead><tr><th>Table</th><th>Behind</th><th>Last hour</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><p class="lab">Correctness</p><div class="row">${I.good}<b>All 9 promises held</b></div><p class="muted" style="margin:4px 0 0;font-size:13px">Nothing lost, nothing doubled, mirrors equal Postgres. Last verify ${verify}.</p></div>
+      <div class="card click" data-go="pipeline" style="cursor:pointer"><p class="lab">Pipeline</p>
+        <div class="mini">${['Postgres','Capture','Kafka','Writer','Mirrors'].map((n,i)=>`<i class="${bad?(i===3?'bad':i===4?'wait':''):''}" title="${n}"></i>`).join('')}</div>
+        <p class="muted" style="margin:8px 0 0;font-size:13px">${bad?'Writer is holding things up. Mirrors are waiting.':'5 stages, all running.'}</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;padding:12px 20px;font-size:13.5px" >${bad?'<span class="muted">1 open incident.</span> <a class="lnk" data-go="incident" style="cursor:pointer;text-decoration:underline">Open it</a>':resolved()?`${I.good} &nbsp;Incident at ${clock(T0)} resolved: the catalog database was restarted and the writer caught up in ${DATA.catch_up.toFixed(1)} s.`:'<span class="muted">No open incidents. Last one: 2 days ago, writer restarted, resolved in 6 min.</span>'}</div>`;
+};
+
+V.incident = () => {
+  if(S.scn!=='incident') return `<div class="card hero"><div><div class="kicker">${I.good} &nbsp;No open incidents</div><h1>Nothing needs attention.</h1><p>Switch to the "2 a.m. incident" scenario in the bar above to walk the incident flow.</p></div></div>`;
+  const done = resolved();
+  const b = behind();
+  const stages = stageModel();
+  return `<div class="crumb">Incidents › ${clock(T0)} writer can't commit</div>
+  <div class="card hero ${done?'':'bad'}"><div style="flex:1"><div class="kicker">${done?I.good+' &nbsp;Resolved':I.crit+' Open · started '+clock(T0)+' · '+dur(NOW-T0)}</div>
+  <h1>${done?'All 3 tables are current again. Nothing was lost or doubled.':`orders, payments and customers are ${dur(b)} behind.`}</h1>
+  <p>${done?`The writer caught up ${DATA.catch_up.toFixed(1)} s after the catalog came back.`:'Every table is affected because they share one writer.'}</p></div></div>
+  <div class="grid g-main" style="margin-top:16px">
+    <div class="card"><p class="lab">Where it's stuck</p>${mapHTML(stages,true)}
+      ${done?'':`<div class="callout">${I.crit}<div><b>The lake writer hasn't committed since ${clock(T0)}.</b> Kafka is holding 41,200 changes for it. Stages after it are waiting, not broken.</div></div>
+      <div style="margin-top:14px"><button class="btn p" data-stage="writer">Open the writer</button></div>`}
+    </div>
+    <div class="card"><p class="lab">Timeline</p>${timelineHTML()}
+      <button class="btn sm" id="copytl" style="margin-top:10px">Copy timeline</button></div>
+  </div>
+  <div class="card" style="margin-top:16px"><p class="lab">How far behind, last 45 minutes</p>
+    <div class="legend"><span><i></i>Seconds behind (all tables)</span><span><i class="th"></i>Alert threshold</span></div>
+    <div class="chart" id="c-inc"></div></div>`;
+};
+
+function timelineHTML(){
+  const ev=[[T0+5,'bad','Writer commit fails: catalog connection refused'],[T0+65,'bad','Retry 1 fails, retrying every 60 s'],[T0+300,'bad','Freshness alert: over 5 min behind'],[NOW,'you','Maya opened the incident']];
+  if(['catalog-checked','recovering','recovered','verified'].includes(S.phase)) ev.push([NOW+60,'','Catalog check: database not answering']);
+  if(RESUME){ ev.push([RESUME,'ok','Catalog answering again (restarted by DB team)']); ev.push([RESUME+1,'ok',`Writer committed, caught up in ${DATA.catch_up.toFixed(1)} s`]); }
+  if(S.phase==='verified') ev.push([RESUME+40,'ok','Verify: all 9 promises held']);
+  return `<ul class="tl">${ev.map(e=>`<li><time>${clock(e[0])}</time><span class="d ${e[1]}"></span><span>${e[2]}</span></li>`).join('')}</ul>`;
+}
+function timelineText(){
+  return [...document.querySelectorAll('.tl li')].map(li=>li.querySelector('time').textContent+'  '+li.lastElementChild.textContent).join('\n');
+}
+
+function stageModel(){
+  const bad=stuck();
+  return [
+    {id:'postgres',nm:'Postgres',mt:'Slot holding',v:'0.3 MB',s:'good',w:'Healthy'},
+    {id:'capture',nm:'Capture',mt:'Behind',v:'0.4 s',s:'good',w:'Healthy'},
+    {id:'kafka',nm:'Kafka',mt:'Waiting for writer',v:bad?'41,200':'12',s:bad?'warn':'good',w:bad?'Holding':'Healthy'},
+    {id:'writer',nm:'Writer',mt:'Behind',v:bad?dur(NOW-T0):'2.1 s',s:bad?'crit':'good',w:bad?'Stuck':'Healthy',cause:bad},
+    {id:'mirrors',nm:'Mirrors',mt:'Behind',v:bad?'waiting':'2.6 s',s:bad?'wait':'good',w:bad?'Waiting':'Healthy',waiting:bad},
+  ];
+}
+function mapHTML(stages){
+  return `<div class="map">${stages.map((s,i)=>`${i?`<div class="conn ${stages[i-1].cause?'stop':''}"></div>`:''}<button class="stage ${s.cause?'cause':''} ${s.waiting?'waiting':''}" data-stage="${s.id}" aria-label="${s.nm}: ${s.w}, ${s.mt} ${s.v}"><div class="nm">${s.nm}</div><div class="mt">${s.mt}</div><div class="v">${s.v}</div><div class="st">${st(s.s,s.w)}</div></button>`).join('')}</div>`;
+}
+
+V.pipeline = () => {
+  const stages=stageModel(), bad=stuck();
+  return `<div class="card"><p class="lab">Pipeline · data moves left to right</p>${mapHTML(stages)}
+    ${bad?`<div class="callout">${I.crit}<div><b>Holding things up: the writer.</b> Commits have failed since ${clock(T0)}. Kafka and the mirrors are waiting on it, not broken.</div></div>`:`<div class="callout ok">${I.good}<div>All 5 stages are running. Changes reach the lake in about 2 seconds.</div></div>`}</div>
+  <div class="grid g-main" style="margin-top:16px">
+    <div class="card"><p class="lab">Time behind at the end of the pipeline, last 45 minutes</p><div class="chart" id="c-pipe"></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">${bad?`The line starts climbing at ${clock(T0)}, the same minute the writer's first commit failed. Capture and Kafka stayed flat, so they aren't the cause.`:'Flat and low: every stage is keeping up.'}</p></div>
+    <div class="card"><p class="lab">Writers</p>
+      <table class="t"><tbody>
+      <tr><td>Coordinator</td><td>${bad?st('crit','Can\'t commit'):st('good','Committing')}</td></tr>
+      <tr><td>Worker 0 · 3 partitions</td><td>${bad?st('wait','Idle, waiting'):st('good','Writing')}</td></tr>
+      <tr><td>Worker 1 · 3 partitions</td><td>${bad?st('wait','Idle, waiting'):st('good','Writing')}</td></tr>
+      </tbody></table></div>
+  </div>`;
+};
+
+const HEALTHY_STAGE = {
+  postgres:['Postgres is keeping its changes for capture.','The replication slot is holding 0.3 MB, well under the 2 GB warning. Capture confirms progress every few seconds, so the slot can release space.'],
+  capture:['Capture is reading changes as they happen.','0.4 s behind the database. It confirms a position only after Kafka has stored the changes, so a crash re-reads instead of skipping.'],
+  kafka:['Kafka is storing changes for the writer.','Each table has its own topic. Repeats after a restart are expected, and the writer drops them.'],
+  writer:['The writer is committing to the lake.','Whole transactions only, with Kafka offsets saved in the same commit, so a restart continues exactly where it left off.'],
+  mirrors:['Mirrors are up to date.','orders, payments and customers in the lake match Postgres row for row.'],
+};
+V.stage = () => {
+  const id=S.stage, bad=stuck()&&id==='writer';
+  const name={postgres:'Postgres',capture:'Capture',kafka:'Kafka',writer:'Writer',mirrors:'Mirrors'}[id];
+  const back = S.scn==='incident'&&!resolved()?'<a data-go="incident">Incident</a>':'<a data-go="pipeline">Pipeline</a>';
+  if(!bad){
+    const waitingNote = stuck() && (id==='mirrors'||id==='kafka');
+    const h = waitingNote ? (id==='kafka'?['Kafka is holding changes for the writer.','41,200 changes are waiting, safely stored. They will be written as soon as the writer can commit. Nothing to do here.']:['The mirrors are waiting for the writer.','They update from what the writer commits, so they are paused, not broken. They will catch up by themselves.']) : HEALTHY_STAGE[id];
+    return `<div class="crumb">${back} › ${name}</div><div class="card hero"><div><div class="kicker">${waitingNote?I.wait+' &nbsp;Waiting':I.good+' &nbsp;Healthy'}</div><h1>${h[0]}</h1><p>${h[1]}</p></div></div>`;
+  }
+  const checked = S.phase==='catalog-checked';
+  return `<div class="crumb">${back} › Writer</div>
+  <div class="card hero bad"><div style="flex:1"><div class="kicker">${I.crit} Stuck since ${clock(T0)}</div><h1>The writer can't commit to the lake catalog.</h1>
+  <p>Last error at ${clock(NOW)}, repeating every 60 s: <code>catalog connection refused (port 15433)</code></p></div></div>
+  <div class="grid g-main" style="margin-top:16px">
+    <div class="card"><p class="lab">Likely cause</p>
+      <p style="margin:0 0 10px;font-size:15px">The catalog database isn't answering. <b>The writer itself is fine</b> and will continue by itself once it can commit.</p>
+      <div class="row" style="gap:16px;font-size:13px;flex-wrap:wrap">${st('good','Kafka reachable')}${st('good','Storage reachable')}${st('crit','Catalog not answering')}</div>
+      ${checked?`<div class="callout info" style="margin-top:14px">${I.info}<div><b>Catalog database check:</b> catalog-db on port 15433 has not accepted a connection since ${clock(T0)}. It is outside the pipeline, so the fix is to restart or repair that database. Details are copied for the DB team.<div style="margin-top:10px"><button class="btn sm" id="simfix">Prototype: DB team restarts the catalog</button></div></div></div>`:''}
+    </div>
+    <div class="card"><p class="lab">What you can do</p><div class="actions">
+      <button class="btn p" id="checkcat">Check catalog database<span class="hint" style="color:#cfe3dc">safe, read only</span></button>
+      <button class="btn" id="restart">Restart writer…<span class="hint">runs a safety check first</span></button>
+      <button class="btn" id="copydb">Copy details for DB team<span class="hint">error, times, impact</span></button>
+    </div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><p class="lab">Time behind, last 45 minutes</p><div class="chart" id="c-stage"></div></div>
+  <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Raw log</summary><pre style="font-size:12px;overflow:auto;margin:10px 0 0">${clock(T0)}:05 commit batch 4113: psycopg.OperationalError: connection to 127.0.0.1:15433 refused
+${clock(T0+65)}:05 retry 1 of batch 4113 failed: connection refused
+${clock(T0+125)}:05 retry 2 of batch 4113 failed: connection refused
+...</pre></details>`;
+};
+
+V.recovery = () => {
+  const vf = S.phase==='verified';
+  return `<div class="crumb"><a data-go="incident">Incident</a> › Recovery</div>
+  <div class="card hero"><div style="flex:1"><div class="kicker" id="rk">${S.phase==='recovering'?I.wait+' &nbsp;Catching up':I.good+' &nbsp;Caught up'}</div>
+  <h1 id="rh">${S.phase==='recovering'?'The catalog is back. The writer is committing what Kafka held.':`Caught up in ${DATA.catch_up.toFixed(1)} s. All 3 tables are current.`}</h1>
+  <p>"Moving" isn't the same as "correct", so run verify to prove nothing was lost or doubled.</p></div>
+  <button class="btn p" id="verify" ${S.phase==='recovering'?'disabled style="opacity:.5"':''}>${vf?'Verified':'Run verify'}</button></div>
+  <div class="grid g-2" style="margin-top:16px">
+    <div class="card"><p class="lab">Time behind</p><div class="chart" id="c-rec"></div></div>
+    <div class="card"><p class="lab">Verify · checks the lake against the source</p><div id="promises">${vf?promisesHTML(true):'<p class="muted" style="margin:0">Not run yet.</p>'}</div></div>
+  </div>`;
+};
+const promisesHTML = (inNow) => DATA.promises.map(p=>`<div class="promise ${inNow?'in':''}">${I.good}<div><b>${p.name[0].toUpperCase()+p.name.slice(1)}</b><span>${p.detail}</span></div></div>`).join('');
+
+V.tables = () => {
+  const b=S.backfill;
+  return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><p class="lab" style="margin:0">Tables captured</p><button class="btn p sm" id="addtable">Add table</button></div>
+  <table class="t"><thead><tr><th>Table</th><th>Rows</th><th>Behind</th><th>Status</th></tr></thead><tbody>
+  <tr><td><b>orders</b></td><td class="num">796</td><td class="num">${dur(stuck()?behind():2.1)}</td><td>${stuck()?st('crit','Stale'):st('good','Current')}</td></tr>
+  <tr><td><b>payments</b></td><td class="num">654</td><td class="num">${dur(stuck()?behind():2.4)}</td><td>${stuck()?st('crit','Stale'):st('good','Current')}</td></tr>
+  <tr><td><b>customers</b></td><td class="num">386</td><td class="num">${dur(stuck()?behind():3.2)}</td><td>${stuck()?st('crit','Stale'):st('good','Current')}</td></tr>
+  ${b?`<tr class="click" data-go="backfill"><td><b>invoices</b></td><td class="num">${b.done?'825':'copying'}</td><td class="num">${b.done?'2.0 s':'–'}</td><td>${b.done?st('good','Current'):st('wait','Copying '+b.chunk+' of 10')}</td></tr>`:''}
+  </tbody></table></div>`;
+};
+
+V.addtable = () => `<div class="crumb"><a data-go="tables">Tables</a> › Add table</div>
+  <div class="card" style="max-width:640px"><h2 style="margin:0 0 4px;font-size:20px">Start capturing <code style="font-size:16px">invoices</code></h2>
+  <p class="muted" style="margin:0 0 16px">This table already has rows. lakeshore copies them first, then streams every change after.</p>
+  <table class="t"><tbody>
+  <tr><td>Existing rows to copy</td><td class="num">825</td></tr>
+  <tr><td>Estimated time</td><td class="num">about 30 s</td></tr>
+  <tr><td>Downtime for the app</td><td><b>None</b>, writes keep going during the copy</td></tr>
+  <tr><td>If capture restarts midway</td><td>The copy starts over at a new point by itself</td></tr>
+  </tbody></table>
+  <div class="foot" style="margin-top:18px"><button class="btn" data-go="tables">Cancel</button><button class="btn p" id="startbf">Start copy</button></div></div>`;
+
+V.backfill = () => {
+  const b=S.backfill||{chunk:0,rows:0,redo:false,done:false,retook:false};
+  const pct=b.done?100:b.chunk*10;
+  const step = b.done?4: b.chunk>0?2:1;
+  const li=(n,t)=>`<li class="${step>n?'done':step===n?'now':''}"><span class="ic">${step>n?'<svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>':''}</span>${t}</li>`;
+  return `<div class="crumb"><a data-go="tables">Tables</a> › invoices</div>
+  <div class="card hero"><div style="flex:1"><div class="kicker">${b.done?I.good+' &nbsp;Copy verified':I.wait+' &nbsp;Copying, writes keep going'}</div>
+  <h1>${b.done?'invoices is in the lake and current. The copy is exact.':`Copying invoices: ${b.chunk} of 10 chunks.`}</h1>
+  <p>${b.done?'825 existing rows copied, equal to what the snapshot saw, 0 copied twice.':`${b.rows} of 825 rows · about ${Math.max(1,(10-b.chunk)*3)} s left`}</p>
+  <div class="prog" style="margin-top:12px" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  <div class="chunks">${Array.from({length:10},(_,i)=>`<i class="${i<b.chunk||b.done?'done':''} ${b.redo&&i>=b.chunk&&i<3?'redo':''}"></i>`).join('')}</div></div></div>
+  ${b.retook?`<div class="callout warn" style="margin-top:16px">${I.warn}<div><b>Retaking the snapshot.</b> Capture restarted after chunk 3, so the copy started over at a new consistent point. This is expected and handled; there is nothing to do.</div></div>`:''}
+  <div class="grid g-2" style="margin-top:16px">
+    <div class="card"><p class="lab">Steps</p><ul class="steps">${li(1,'Snapshot taken at a fixed point')}${li(2,'Copying existing rows')}${li(3,'Stream takes over from that point')}${li(4,'Check: the lake matches the source exactly')}</ul></div>
+    <div class="card"><p class="lab">Why this is safe</p><p style="margin:0;font-size:13.5px">The copy reads one consistent snapshot of the table. Changes made during the copy are captured by the stream from that exact point, so nothing falls in the gap and nothing is copied twice.</p></div>
+  </div>`;
+};
+
+/* ---------- render ---------- */
+function render(focus){
+  document.querySelectorAll('[data-scn]').forEach(b=>b.classList.toggle('on',b.dataset.scn===S.scn));
+  const tab = {overview:'overview',pipeline:'pipeline',stage:'pipeline',incident:'incident',recovery:'incident',tables:'tables',addtable:'tables',backfill:'tables'}[S.view];
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.go===tab); b.innerHTML=b.textContent.replace(/\s*$/,'')+(b.dataset.go==='incident'&&stuck()?'<span class="dot" aria-label="1 open"></span>':'');});
+  const v=document.getElementById('view'); v.innerHTML=V[S.view]();
+  drawCharts();
+  if(focus) v.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function drawCharts(){
+  const sparkPts = () => { const end = resolved()&&RECOVER_END?RECOVER_END:(stuck()?NOW:NOW); return freshSeries(end, RESUME).slice(-120); };
+  document.querySelectorAll('.spark').forEach(el=>{
+    const pts=freshSeries(stuck()?NOW:(RECOVER_END||NOW), S.scn==='incident'?RESUME:T0-99999).slice(-120);
+    const ys=pts.map(p=>p[1]), mx=Math.max(10,...ys), w=200,h=26;
+    const d=pts.map((p,i)=>(i?'L':'M')+(i/(pts.length-1)*w).toFixed(1)+' '+(h-2-(p[1]/mx)*(h-4)).toFixed(1)).join('');
+    el.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--series)" stroke-width="1.6"/></svg>`;
+  });
+  const healthyPts = () => freshSeries(NOW, T0-99999);
+  const incPts = () => S.scn==='incident' ? freshSeries(RECOVER_END||NOW, RESUME) : healthyPts();
+  const marks = S.scn==='incident' ? [{t:T0,label:'writer stuck'}].concat(RESUME?[{t:RESUME,label:'catalog back',c:'#006c10'}]:[]) : [];
+  const opt = {fmt:minfmt,tipfmt:v=>dur(v),unitword:'behind',label:'Seconds behind over time',threshold:S.scn==='incident'?300:null,marks,ymin:30};
+  const c1=document.getElementById('c-inc'); if(c1) lineChart(c1,incPts(),opt);
+  const c2=document.getElementById('c-pipe'); if(c2) lineChart(c2,incPts(),{...opt,h:200});
+  const c3=document.getElementById('c-stage'); if(c3) lineChart(c3,incPts(),opt);
+  const c4=document.getElementById('c-rec'); if(c4) lineChart(c4,incPts().slice(-50),{...opt,threshold:null,h:240});
+}
+
+/* ---------- modal: safe restart ---------- */
+function openRestart(){
+  const m=document.getElementById('modal');
+  m.innerHTML=`<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mh">
+   <h2 id="mh">Restart the writer?</h2><p class="muted" style="margin:0">Safety check, run just now</p>
+   <ul class="check">
+    <li>${I.good}<span><b>No transaction is half written.</b> The last commit was whole.</span></li>
+    <li>${I.good}<span><b>41,200 changes will be read again from Kafka.</b> None are lost.</span></li>
+    <li>${I.good}<span><b>Changes already in the lake are recognised and skipped.</b> Nothing is doubled.</span></li>
+    <li>${I.warn}<span><b>It will fail again</b> until the catalog database answers.</span></li>
+   </ul>
+   <div class="verdict" style="background:var(--warn-bg);color:#4d3200"><b>Safe to restart, but it won't fix this.</b> Fix the catalog first. The writer continues by itself once it can commit.</div>
+   <div class="foot"><button class="btn" id="mcancel">Cancel</button><button class="btn" id="manyway">Restart anyway</button><button class="btn p" id="mcheck">Check catalog</button></div>
+  </div></div>`;
+  const close=()=>{m.innerHTML='';};
+  document.getElementById('mcancel').onclick=close;
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close();};
+  document.getElementById('manyway').onclick=()=>{close();toast('Writer restarted. It is retrying and will keep failing until the catalog answers.');};
+  document.getElementById('mcheck').onclick=()=>{close();checkCatalog();};
+  document.getElementById('mcheck').focus();
+  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',esc);}});
+}
+function checkCatalog(){ S.phase='catalog-checked'; S.view='stage'; S.stage='writer'; render(); copy(dbText(),'Catalog checked. Details copied for the DB team.'); }
+const dbText=()=>`lakeshore incident ${clock(T0)}: the lake writer can't reach the catalog database (catalog-db, port 15433, connection refused since ${clock(T0)}). Impact: orders, payments, customers ${dur(NOW-T0)} behind in the lake. No data lost: Kafka holds every change. Ask: restart or repair catalog-db; the writer resumes by itself.`;
+
+/* ---------- recovery animation ---------- */
+function simulateFix(){
+  RESUME = NOW + 120; RECOVER_END = RESUME; S.phase='recovering'; S.view='recovery'; render(true);
+  let k=0; const iv=setInterval(()=>{ RECOVER_END += 30; k++; drawCharts();
+    if(k===4){ S.phase='recovered'; clearInterval(iv); render(); } },450);
+}
+function runVerify(){
+  const box=document.getElementById('promises'); box.innerHTML=promisesHTML(false);
+  [...box.children].forEach((el,i)=>setTimeout(()=>el.classList.add('in'),180*i+150));
+  setTimeout(()=>{ S.phase='verified'; const b=document.getElementById('verify'); if(b){b.textContent='Verified';} toast('Verify passed: all 9 promises held.'); },180*DATA.promises.length+300);
+}
+
+/* ---------- backfill animation ---------- */
+function startBackfill(){
+  S.backfill={chunk:0,rows:0,redo:false,done:false,retook:false}; S.view='backfill'; render(true);
+  let phase=0;
+  const tick=()=>{
+    const b=S.backfill; if(!b) return;
+    if(phase===0){ b.chunk++; b.rows=Math.min(825,b.chunk*83);
+      if(b.chunk===3 && !b.retook){ phase=1; } }
+    else if(phase===1){ b.retook=true; b.redo=true; b.chunk=0; b.rows=0; phase=2; }
+    else { b.redo=false; b.chunk++; b.rows=Math.min(825,b.chunk*83); if(b.chunk>=10){ b.done=true; b.rows=825; } }
+    if(S.view==='backfill') render();
+    if(!b.done) setTimeout(tick, phase===1?900:520);
+  };
+  setTimeout(tick,600);
+}
+
+/* ---------- helpers ---------- */
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),3200);}
+function copy(text,msg){ try{navigator.clipboard.writeText(text);}catch(e){} toast(msg); }
+function setScenario(s){
+  S.scn=s; RESUME=null; RECOVER_END=null; S.backfill=null;
+  if(s==='incident'){ S.phase='stuck'; S.view='overview'; }
+  else if(s==='backfill'){ S.phase='idle'; S.view='tables'; }
+  else { S.phase='idle'; S.view='overview'; }
+  render(true);
+}
+
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]'), stg=e.target.closest('[data-stage]'), scn=e.target.closest('[data-scn]');
+  if(scn) return setScenario(scn.dataset.scn);
+  if(stg){ S.stage=stg.dataset.stage; S.view='stage'; return render(true); }
+  if(go){ let v=go.dataset.go; if(v==='incident'&&S.scn==='incident'&&(S.phase==='recovering'||S.phase==='recovered')) v='recovery'; S.view=v; return render(true); }
+  const id=e.target.closest('button')?.id;
+  if(id==='checkcat') checkCatalog();
+  if(id==='restart') openRestart();
+  if(id==='copydb') copy(dbText(),'Details copied for the DB team.');
+  if(id==='simfix') simulateFix();
+  if(id==='verify' && S.phase==='recovered') runVerify();
+  if(id==='copytl') copy(timelineText(),'Timeline copied.');
+  if(id==='addtable') { S.view='addtable'; render(true); }
+  if(id==='startbf') startBackfill();
+});
+addEventListener('resize',()=>drawCharts());
+const qs=new URLSearchParams(location.search);
+setScenario(qs.get('s')||'healthy');
+if(qs.get('v')){ S.view=qs.get('v'); if(qs.get('p')) S.phase=qs.get('p'); if(S.phase==='recovered'||S.phase==='verified'){RESUME=NOW+120;RECOVER_END=RESUME+120;} render(); if(qs.get('m')==='restart') openRestart(); }
+</script>
+</body>
+</html>

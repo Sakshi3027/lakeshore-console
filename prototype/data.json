@@ -1,0 +1,63 @@
+{
+ "baseline": [
+  1.175,
+  1.663,
+  3.159,
+  4.171,
+  1.807,
+  2.824,
+  1.839,
+  2.852,
+  3.851,
+  2.626,
+  3.637,
+  2.693,
+  3.688,
+  4.691,
+  2.139,
+  3.149,
+  4.155,
+  2.424,
+  2.631
+ ],
+ "promises": [
+  {
+   "name": "nothing lost",
+   "detail": "3585 of 3585 transactions in the changelog, 0 missing, 0 with wrong changes"
+  },
+  {
+   "name": "nothing doubled",
+   "detail": "5343 changes, 0 written twice, 0 the source never made"
+  },
+  {
+   "name": "order per row",
+   "detail": "2372 rows followed, 0 out of order"
+  },
+  {
+   "name": "transactions whole",
+   "detail": "3589 transactions, 0 split across lake commits"
+  },
+  {
+   "name": "kafka has everything",
+   "detail": "6127 messages, 684 repeats (allowed, readers drop them), 0 transactions missing, 0 incomplete"
+  },
+  {
+   "name": "mirror equals source",
+   "detail": "customers 386, orders 796, payments 654 rows equal the truth replay"
+  },
+  {
+   "name": "mirror equals postgres",
+   "detail": "every row equals Postgres right now"
+  },
+  {
+   "name": "schema changes flow",
+   "detail": "4 of 4 captured at their own commit, 4 schema changes in the mirrors"
+  },
+  {
+   "name": "time travel",
+   "detail": "18 past mirror snapshots equal the replay up to what they applied"
+  }
+ ],
+ "catch_up": 1.0,
+ "seed": 1
+}
