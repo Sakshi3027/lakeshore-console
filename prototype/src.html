@@ -285,7 +285,9 @@ V.overview = () => {
     return `<tr class="click" data-go="${bad?'incident':'pipeline'}"><td><b>${t}</b></td><td class="num">${dur(v)} behind</td><td style="width:200px"><div class="spark" data-t="${t}"></div></td><td>${bad?st('crit','Behind'):st('good','Current')}</td></tr>`;
   }).join('');
   const hero = bad
-    ? `<div class="card hero bad"><div style="flex:1"><div class="kicker">${I.crit} Incident open since ${clock(T0)}</div><h1>All 3 tables are ${dur(b)} behind. The lake writer can't save new changes.</h1><p>Nothing is lost: Kafka is holding every change until the writer can commit.</p></div><button class="btn p" data-go="incident">See what's wrong</button></div>`
+    ? `<div class="card hero bad"><div style="flex:1"><div class="kicker">${I.crit} Incident open since ${clock(T0)}</div><h1>All 3 tables are ${dur(b)} behind because the catalog database isn't answering.</h1><p>The writer can't save to the lake until the catalog is back. The writer itself is fine, and nothing is lost: Kafka is holding every change.</p></div><button class="btn p" data-go="incident">See what's wrong</button></div>`
+    : (resolved() && S.phase!=='verified')
+    ? `<div class="card hero"><div style="flex:1"><div class="kicker">${I.good} &nbsp;Caught up after the incident</div><h1>All 3 tables are current again. Run verify to confirm nothing was lost.</h1><p>Data is moving, but moving isn't the same as correct. Verify checks the lake against the source.</p></div><button class="btn p" id="verifynow">Run verify</button></div>`
     : `<div class="card hero"><div style="flex:1"><div class="kicker">${I.good} &nbsp;Everything current</div><h1>All 3 tables are current. The newest data is ${dur(b)} old.</h1><p>Checked continuously. Last change written to the lake a moment ago.</p></div></div>`;
   const verify = resolved()&&S.phase==='verified' ? 'just now, after the incident' : bad ? 'at 01:00, before this incident. Run it again once the writer catches up' : 'today at 01:00';
   return `${hero}
@@ -294,7 +296,7 @@ V.overview = () => {
       <table class="t"><thead><tr><th>Table</th><th>Behind</th><th>Last hour</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
     </div>
     <div class="grid" style="align-content:start">
-      <div class="card"><p class="lab">Correctness</p><div class="row">${I.good}<b>All 9 promises held</b></div><p class="muted" style="margin:4px 0 0;font-size:13px">Nothing lost, nothing doubled, mirrors equal Postgres. Last verify ${verify}.</p></div>
+      ${correctnessCard(bad, verify)}
       <div class="card click" data-go="pipeline" style="cursor:pointer"><p class="lab">Pipeline</p>
         <div class="mini">${['Postgres','Capture','Kafka','Writer','Mirrors'].map((n,i)=>`<i class="${bad?(i===3?'bad':i===4?'wait':''):''}" title="${n}"></i>`).join('')}</div>
         <p class="muted" style="margin:8px 0 0;font-size:13px">${bad?'Writer is holding things up. Mirrors are waiting.':'5 stages, all running.'}</p></div>
@@ -303,6 +305,11 @@ V.overview = () => {
   <div class="card" style="margin-top:16px;padding:12px 20px;font-size:13.5px" >${bad?'<span class="muted">1 open incident.</span> <a class="lnk" data-go="incident" style="cursor:pointer;text-decoration:underline">Open it</a>':resolved()?`${I.good} &nbsp;Incident at ${clock(T0)} resolved: the catalog database was restarted and the writer caught up in ${DATA.catch_up.toFixed(1)} s.`:'<span class="muted">No open incidents. Last one: 2 days ago, writer restarted, resolved in 6 min.</span>'}</div>`;
 };
 
+function correctnessCard(bad, verify){
+  const stale = bad || (resolved() && S.phase!=='verified');
+  if(!stale) return `<div class="card"><p class="lab">Correctness</p><div class="row">${I.good}<b>All 9 promises held</b></div><p class="muted" style="margin:4px 0 0;font-size:13px">Nothing lost, nothing doubled, mirrors equal Postgres. Last verify ${verify}.</p></div>`;
+  return `<div class="card" style="border:1.5px solid var(--warn)"><p class="lab">Correctness</p><div class="row">${I.warn}<b>Not checked since the incident</b></div><p class="muted" style="margin:4px 0 10px;font-size:13px">The last verify ran at 01:00, before ${clock(T0)}. It can't tell you whether anything was lost tonight.</p>${bad?'<p class="muted" style="margin:0;font-size:12.5px">You can run verify once the writer catches up.</p>':'<button class="btn p" id="verifynow">Run verify now</button>'}</div>`;
+}
 V.incident = () => {
   if(S.scn!=='incident') return `<div class="card hero"><div><div class="kicker">${I.good} &nbsp;No open incidents</div><h1>Nothing needs attention.</h1><p>Switch to the "2 a.m. incident" scenario in the bar above to walk the incident flow.</p></div></div>`;
   const done = resolved();
@@ -314,8 +321,8 @@ V.incident = () => {
   <p>${done?`The writer caught up ${DATA.catch_up.toFixed(1)} s after the catalog came back.`:'Every table is affected because they share one writer.'}</p></div></div>
   <div class="grid g-main" style="margin-top:16px">
     <div class="card"><p class="lab">Where it's stuck</p>${mapHTML(stages,true)}
-      ${done?'':`<div class="callout">${I.crit}<div><b>The lake writer hasn't committed since ${clock(T0)}.</b> Kafka is holding 41,200 changes for it. Stages after it are waiting, not broken.</div></div>
-      <div style="margin-top:14px"><button class="btn p" data-stage="writer">Open the writer</button></div>`}
+      ${done?'':`<div class="callout">${I.crit}<div><b>Cause: the catalog database isn't answering</b> (port 15433, since ${clock(T0)}). The writer needs it to save, so it can't commit. The writer itself is fine. Restarting it won't help. Kafka is holding 41,200 changes and the stages after it are waiting, not broken.</div></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn p" id="checkcat">Check catalog database</button><button class="btn" data-stage="writer">Open the writer</button></div>`}
     </div>
     <div class="card"><p class="lab">Timeline</p>${timelineHTML()}
       <button class="btn sm" id="copytl" style="margin-top:10px">Copy timeline</button></div>
@@ -421,13 +428,14 @@ const promisesHTML = (inNow) => DATA.promises.map(p=>`<div class="promise ${inNo
 
 V.tables = () => {
   const b=S.backfill;
-  return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><p class="lab" style="margin:0">Tables captured</p><button class="btn p sm" id="addtable">Add table</button></div>
+  return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><p class="lab" style="margin:0">Tables captured</p><button class="btn p" id="addtable">+ Add table</button></div>
   <table class="t"><thead><tr><th>Table</th><th>Rows</th><th>Behind</th><th>Status</th></tr></thead><tbody>
   <tr><td><b>orders</b></td><td class="num">796</td><td class="num">${dur(stuck()?behind():2.1)}</td><td>${stuck()?st('crit','Behind'):st('good','Current')}</td></tr>
   <tr><td><b>payments</b></td><td class="num">654</td><td class="num">${dur(stuck()?behind():2.4)}</td><td>${stuck()?st('crit','Behind'):st('good','Current')}</td></tr>
   <tr><td><b>customers</b></td><td class="num">386</td><td class="num">${dur(stuck()?behind():3.2)}</td><td>${stuck()?st('crit','Behind'):st('good','Current')}</td></tr>
   ${b?`<tr class="click" data-go="backfill"><td><b>invoices</b></td><td class="num">${b.done?'825':'copying'}</td><td class="num">${b.done?'2.0 s':'–'}</td><td>${b.done?st('good','Current'):st('wait','Copying '+b.chunk+' of 10')}</td></tr>`:''}
-  </tbody></table></div>`;
+  </tbody></table>
+  ${b?'':`<button class="btn" id="addtable2" style="width:100%;margin-top:12px;border-style:dashed;padding:14px;color:var(--ink2)">+ Add a table that already has data. lakeshore copies its rows first, with no downtime</button>`}</div>`;
 };
 
 V.addtable = () => `<div class="crumb"><a data-go="tables">Tables</a> › Add table</div>
@@ -562,7 +570,7 @@ const TASKS = [
  {set:()=>{}, title:"Look at Kafka and the mirrors. Does either of them need fixing right now?", hint:"Carry on from where you are.", ask:"Do they need fixing? Why?"},
  {set:()=>{}, title:"Do whatever you think is the right thing to fix this problem.", hint:"Any buttons are fine to click. Nothing real happens. Click Done when you've done what you'd do.", ask:"What did you do, and why?"},
  {set:()=>{ S.scn='incident'; RESUME=NOW+120; RECOVER_END=RESUME+120; S.phase='recovered'; S.view='overview'; S.backfill=null; render(true); }, title:"The database team says the problem is fixed. Make sure everything is really OK and that no data was lost.", hint:"Click Done when you're sure.", ask:"How do you know nothing was lost?"},
- {set:()=>setScenario('backfill'), title:"Add a new table called invoices. A message will appear while it copies.", hint:"Click Done once the copy finishes.", ask:"What did the yellow message mean? Did you need to do anything?"},
+ {set:()=>setScenario('backfill'), title:"Start capturing a new table called invoices. A message will appear while its rows are copied.", hint:"Click Done once the copy finishes.", ask:"What did the yellow message mean? Did you need to do anything?"},
 ];
 const ST = {i:-1, step:'intro', t0:0, clicks:[], answers:[], mini:false};
 function studyStart(){ document.body.classList.add('studying'); studyDraw(); }
@@ -636,9 +644,10 @@ document.addEventListener('click',e=>{
   if(id==='copydb') copy(dbText(),'Details copied for the DB team.');
   if(id==='simfix') simulateFix();
   if(id==='verify' && S.phase==='recovered') runVerify();
+  if(id==='verifynow' && S.phase==='recovered'){ S.view='recovery'; render(true); setTimeout(runVerify,250); }
   if(id==='copytl') copy(timelineText(),'Timeline copied.');
   if(id==='copylog') copy(LOG.map(l=>`${l.t}s\t${l.view}\t${l.what}`).join('\n'),`Session log copied (${LOG.length} clicks).`);
-  if(id==='addtable') { S.view='addtable'; render(true); }
+  if(id==='addtable'||id==='addtable2') { S.view='addtable'; render(true); }
   if(id==='startbf') startBackfill();
 });
 addEventListener('resize',()=>drawCharts());

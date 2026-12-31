@@ -13,7 +13,7 @@ When a data pipeline falls behind, the on-call engineer has three questions: is 
 | [3. Wireframes](docs/03-wireframes.md) | Six screens with design notes and open questions |
 | [4. Prototype](docs/04-prototype.md) | Clickable, on real lakeshore data, and what changed from the wireframes |
 | [5. Review and test plan](docs/05-review-and-test-plan.md) | Heuristic review with fixes, usability script, tasks, notes sheet |
-| 6. Test results | After the sessions |
+| [6. Test results and round 2](docs/06-test-results.md) | What the first tester showed, three fixes, before and after |
 
 ## 1. Research
 
@@ -74,6 +74,18 @@ A clickable prototype on real lakeshore data. [Open it](https://sakshi3027.githu
 ## 5. Review and testing
 
 A heuristic review found six issues before anyone saw the prototype, and all six are fixed. The usability sessions use six tasks, each tied to an open question from the wireframes. A test mode (`?test=1`) logs every click with a timestamp. [Review, script and notes sheet](docs/05-review-and-test-plan.md)
+
+Testers can run the study on their own: `?study=1` walks them through six tasks and gives them their results to copy and send back.
+
+## 6. Test results and round 2
+
+The first tester answered "is the data current?" in 8 seconds and understood that "waiting" means not broken. They also blamed the wrong stage, trusted a verify from before the incident, and missed "Add table", all while rating every task 7 out of 7. Round 2 fixes all three. [Results and findings](docs/06-test-results.md)
+
+**Before and after: a check is only as good as its timestamp**
+![Before and after: verify](docs/img/ba-2-verify.png)
+
+**Before and after: name the cause, not the symptom**
+![Before and after: cause](docs/img/ba-1-cause.png)
 
 **Recovery: catching up, then verify**
 ![Catching up](docs/img/hf-7b-catching-up.png)

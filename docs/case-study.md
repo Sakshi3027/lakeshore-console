@@ -2,7 +2,7 @@
 
 **Role:** sole designer, covering research, flows, wireframes, prototype and testing.
 **Built on:** [lakeshore](https://github.com/Sakshi3027/lakeshore), a change data capture pipeline I built that copies a Postgres database into an Apache Iceberg lakehouse through Kafka.
-**Deliverables:** research, a journey map, four user flows, six wireframes, a clickable prototype on real pipeline data, a heuristic review and a usability test plan.
+**Deliverables:** research, a journey map, four user flows, six wireframes, a clickable prototype on real pipeline data, a heuristic review, a self-guided usability test, test results and a second design round.
 
 ## The problem
 
@@ -48,7 +48,24 @@ Before showing it to anyone, I reviewed the prototype against Nielsen's heuristi
 
 The usability test plan has six task-based scenarios, each mapped to one of the four open questions. It covers participants with and without pipeline experience. The prototype has a test mode that logs every click with a timestamp, so results are measured, not remembered.
 
-*Round 1 sessions are being scheduled. Results and the changes they lead to will be added here.*
+### What the first tester showed
+
+The first participant answered "is the data current?" in 8 seconds. They also understood that Kafka "holding" changes meant it wasn't broken. Then they failed three tasks, while rating every task 7 out of 7:
+
+- **They blamed the writer.** The overview said "the writer can't save", so they decided to fix the writer. The real cause, the catalog database, was two clicks away, and they never went there.
+- **An old check looked like proof.** Asked to confirm nothing was lost, they quoted the correctness card: "All 9 promises held … Last verify today at 01:00". That verify ran before the incident started. The card was true and still misleading, because it didn't say *when* its truth applied.
+- **They couldn't find how to add a table.**
+
+Round 2 fixed all three:
+- The headline now names the cause.
+- The correctness card turns amber, "Not checked since the incident", and offers **Run verify now**.
+- Adding a table got a full-size button and an explained empty row.
+
+![Before and after](img/ba-2-verify.png)
+
+The lesson I'm keeping is that a status is only as trustworthy as its timestamp, and people don't read timestamps. If a fact might be out of date, the design has to say so.
+
+More sessions on the round 2 design are in progress. [Full results](06-test-results.md)
 
 ## What I'd do next
 
