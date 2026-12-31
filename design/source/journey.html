@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#1d2420}
+.wrap{padding:28px 32px;width:1240px}
+h1{font-size:20px;margin:0 0 4px} .sub{color:#5f6b66;font-size:13px;margin:0 0 18px}
+table{border-collapse:separate;border-spacing:6px;width:100%}
+th{font-size:13px;text-align:left;padding:10px 12px;background:#1f3b34;color:#fff;border-radius:8px}
+td{font-size:12.5px;line-height:1.45;vertical-align:top;padding:10px 12px;background:#f4f6f5;border-radius:8px}
+td.lab{background:none;font-weight:600;color:#5f6b66;width:92px;padding-left:0}
+td.pain{background:#fdeeee} td.opp{background:#e8f4ee}
+.curve td{background:none;padding:0}
+</style></head><body><div class="wrap">
+<h1>Journey: "the revenue dashboard shows yesterday" today</h1>
+<p class="sub">Maya, on call, 2 a.m. From the message to the fix with the tools she has now.</p>
+<table>
+<tr><th style="background:none"></th><th>1 Notice</th><th>2 Triage</th><th>3 Locate</th><th>4 Act</th><th>5 Confirm</th><th>6 Tell people</th></tr>
+<tr><td class="lab">Doing</td><td>Gets a message from an analyst or a generic lag alert</td><td>Queries the lake table for its newest row, compares with Postgres by hand</td><td>Runs slot, consumer lag and writer commands; greps three sets of logs</td><td>Restarts the stage that looks stuck</td><td>Re-runs the same queries until the numbers move</td><td>Writes a status update in the incident channel</td></tr>
+<tr><td class="lab">Thinking</td><td>"Is this real or is the dashboard cached?"</td><td>"Which tables? Since when?"</td><td>"Database, capture, Kafka, writer or mirror?"</td><td>"Will a restart lose or double anything?"</td><td>"Is it really caught up, or just moving?"</td><td>"What do I tell them happened?"</td></tr>
+<tr class="curve"><td class="lab" style="padding-top:8px">Feeling</td><td colspan="6"><svg width="1100" height="70" viewBox="0 0 1100 70"><polyline fill="none" stroke="#1f7a5a" stroke-width="3" points="90,30 270,42 450,62 640,58 830,36 1010,22"/><g fill="#1f7a5a"><circle cx="90" cy="30" r="5"/><circle cx="270" cy="42" r="5"/><circle cx="450" cy="62" r="5"/><circle cx="640" cy="58" r="5"/><circle cx="830" cy="36" r="5"/><circle cx="1010" cy="22" r="5"/></g><g font-size="11" fill="#5f6b66"><text x="100" y="22">uneasy</text><text x="280" y="34">unsure</text><text x="460" y="54">lost</text><text x="650" y="50">anxious</text><text x="800" y="20">relieved, not sure</text><text x="1020" y="10">tired</text></g></svg></td></tr>
+<tr><td class="lab">Pain</td><td class="pain">Alerts are on lag counters, not on how stale a table is</td><td class="pain">No per-table freshness; manual SQL at 2 a.m.</td><td class="pain">Five tools, each showing one stage; no single view of the path</td><td class="pain">No way to know if an action is safe before doing it</td><td class="pain">"Moving" isn't "correct"; nothing says nothing was lost</td><td class="pain">Has to reconstruct the timeline from memory and logs</td></tr>
+<tr><td class="lab">Opportunity</td><td class="opp">Alert on freshness per table, link straight to the incident view</td><td class="opp">Freshness per table, in minutes, on the first screen</td><td class="opp">One pipeline map that points at the stage holding things up, with the reason</td><td class="opp">A safety check before every action, in plain words</td><td class="opp">Watch catch-up live; run verify and show the promises</td><td class="opp">A timeline of the incident ready to paste</td></tr>
+</table></div></body></html>

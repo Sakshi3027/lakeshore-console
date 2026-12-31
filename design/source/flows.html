@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#1d2420}
+.wrap{padding:26px 32px;width:1240px}
+h2{font-size:15px;margin:22px 0 4px} p.s{margin:0 0 10px;color:#5f6b66;font-size:12.5px}
+.row{display:flex;align-items:center;gap:0;flex-wrap:nowrap}
+.n{border:1.5px solid #1f3b34;border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.35;min-width:112px;max-width:150px;background:#fff}
+.n b{display:block;font-size:11px;color:#5f6b66;font-weight:600;margin-bottom:2px}
+.n.start{background:#1f3b34;color:#fff;border-color:#1f3b34} .n.start b{color:#b9d3ca}
+.n.dec{background:#fff7e6;border-color:#c98a12;border-style:dashed}
+.n.end{background:#e8f4ee;border-color:#1f7a5a}
+.a{width:26px;height:2px;background:#8a9691;position:relative;flex:none}
+.a:after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #8a9691;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.br{font-size:11.5px;color:#7a4f05;margin:6px 0 0 0;padding-left:4px}
+.legend{font-size:12px;color:#5f6b66;margin-top:18px} .legend span{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 14px;border:1.5px solid}
+</style></head><body><div class="wrap">
+<h2>Flow 1: Daily glance</h2><p class="s">Dan or Maya, first thing in the morning. Goal: know everything is current in ten seconds.</p>
+<div class="row"><div class="n start"><b>Entry</b>Opens the console</div><div class="a"></div><div class="n"><b>Overview</b>"All 3 tables fresh, 2 s behind"</div><div class="a"></div><div class="n dec"><b>Decision</b>Anything behind?</div><div class="a"></div><div class="n end"><b>No</b>Done. Closes the tab</div></div>
+<div class="br">Yes: the behind table is named first with its delay, one click to Flow 2</div>
+
+<h2>Flow 2: Investigate stale data (the core flow)</h2><p class="s">Maya, paged. Goal: find the stuck stage and its reason in under a minute.</p>
+<div class="row"><div class="n start"><b>Entry</b>Alert: "orders 14 min behind"</div><div class="a"></div><div class="n"><b>Incident view</b>Which tables, since when</div><div class="a"></div><div class="n"><b>Pipeline map</b>Stage holding it up is pointed at</div><div class="a"></div><div class="n"><b>Stage detail</b>Reason in words, lag over time, last error</div><div class="a"></div><div class="n dec"><b>Decision</b>Fix it here?</div><div class="a"></div><div class="n"><b>Safe action</b>Flow 3</div><div class="a"></div><div class="n end"><b>Recovered</b>Catch-up watched live, verify passes</div></div>
+<div class="br">No: copy the incident timeline and hand over (a database or network problem outside the pipeline)</div>
+
+<h2>Flow 3: Restart a stage safely</h2><p class="s">Maya. Goal: act without losing or doubling data, and know it worked.</p>
+<div class="row"><div class="n start"><b>Entry</b>"Restart writer" on stage detail</div><div class="a"></div><div class="n"><b>Safety check</b>What's in flight, what will be re-read</div><div class="a"></div><div class="n dec"><b>Decision</b>Safe?</div><div class="a"></div><div class="n"><b>Confirm</b>Plain-words summary, one button</div><div class="a"></div><div class="n"><b>Progress</b>Restarted, catching up, lag falling</div><div class="a"></div><div class="n end"><b>Verified</b>Nothing lost, nothing doubled</div></div>
+<div class="br">Not safe: explains why and what to do first (for example, the slot is about to fill the disk: fix that before restarting)</div>
+
+<h2>Flow 4: Bring in a table that already has data</h2><p class="s">Maya. Goal: start capturing a table with existing rows without stopping writes.</p>
+<div class="row"><div class="n start"><b>Entry</b>"Add table"</div><div class="a"></div><div class="n"><b>Review</b>Rows to copy, estimated time, no downtime</div><div class="a"></div><div class="n"><b>Snapshot</b>Chunks copied, live progress</div><div class="a"></div><div class="n dec"><b>Decision</b>Capture died mid copy?</div><div class="a"></div><div class="n"><b>Hand-off</b>Stream takes over at the snapshot point</div><div class="a"></div><div class="n end"><b>Verified</b>"Backfill exact" passes</div></div>
+<div class="br">Yes: shown as "retaking the snapshot" automatically, with why, not as an error she has to fix</div>
+<div class="legend">Legend<span style="background:#1f3b34;border-color:#1f3b34"></span>entry<span style="border-color:#1f3b34"></span>screen<span style="background:#fff7e6;border-color:#c98a12;border-style:dashed"></span>decision<span style="background:#e8f4ee;border-color:#1f7a5a"></span>goal reached</div>
+</div></body></html>
