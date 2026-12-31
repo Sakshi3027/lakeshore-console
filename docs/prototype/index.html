@@ -93,6 +93,7 @@ table.t tr.click{cursor:pointer} table.t tr.click:hover td{background:#f8faf9}
 .stage .st{margin-top:8px}
 .stage.cause{border:2px solid var(--crit);box-shadow:0 0 0 4px var(--crit-bg)}
 .stage.waiting .v{color:var(--ink2)}
+.stage .more{font-size:12px;color:var(--ink2);margin-top:8px}.stage:hover .more{color:var(--ink);text-decoration:underline}
 .conn{width:28px;flex:none;align-self:center;height:2px;background:#c9d1cd;position:relative}
 .conn:after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #c9d1cd;border-top:5px solid transparent;border-bottom:5px solid transparent}
 .conn.stop{background:repeating-linear-gradient(90deg,#c9d1cd 0 4px,transparent 4px 8px)}
@@ -266,12 +267,12 @@ V.overview = () => {
   const b = behind();
   const rows = ['orders','payments','customers'].map((t,i)=>{
     const v = bad ? b : [2.1,2.4,3.2][i];
-    return `<tr class="click" data-go="${bad?'incident':'pipeline'}"><td><b>${t}</b></td><td class="num">${dur(v)} behind</td><td style="width:200px"><div class="spark" data-t="${t}"></div></td><td>${bad?st('crit','Stale'):st('good','Current')}</td></tr>`;
+    return `<tr class="click" data-go="${bad?'incident':'pipeline'}"><td><b>${t}</b></td><td class="num">${dur(v)} behind</td><td style="width:200px"><div class="spark" data-t="${t}"></div></td><td>${bad?st('crit','Behind'):st('good','Current')}</td></tr>`;
   }).join('');
   const hero = bad
     ? `<div class="card hero bad"><div style="flex:1"><div class="kicker">${I.crit} Incident open since ${clock(T0)}</div><h1>All 3 tables are ${dur(b)} behind. The lake writer can't save new changes.</h1><p>Nothing is lost: Kafka is holding every change until the writer can commit.</p></div><button class="btn p" data-go="incident">See what's wrong</button></div>`
     : `<div class="card hero"><div style="flex:1"><div class="kicker">${I.good} &nbsp;Everything current</div><h1>All 3 tables are current. The newest data is ${dur(b)} old.</h1><p>Checked continuously. Last change written to the lake a moment ago.</p></div></div>`;
-  const verify = resolved()&&S.phase==='verified' ? 'just now, after the incident' : 'today at 01:00';
+  const verify = resolved()&&S.phase==='verified' ? 'just now, after the incident' : bad ? 'at 01:00, before this incident. Run it again once the writer catches up' : 'today at 01:00';
   return `${hero}
   <div class="grid g-main" style="margin-top:16px">
     <div class="card"><p class="lab">Freshness by table</p>
@@ -325,19 +326,19 @@ function stageModel(){
   return [
     {id:'postgres',nm:'Postgres',mt:'Slot holding',v:'0.3 MB',s:'good',w:'Healthy'},
     {id:'capture',nm:'Capture',mt:'Behind',v:'0.4 s',s:'good',w:'Healthy'},
-    {id:'kafka',nm:'Kafka',mt:'Waiting for writer',v:bad?'41,200':'12',s:bad?'warn':'good',w:bad?'Holding':'Healthy'},
+    {id:'kafka',nm:'Kafka',mt:'Changes waiting',v:bad?'41,200':'12',s:bad?'warn':'good',w:bad?'Holding':'Healthy'},
     {id:'writer',nm:'Writer',mt:'Behind',v:bad?dur(NOW-T0):'2.1 s',s:bad?'crit':'good',w:bad?'Stuck':'Healthy',cause:bad},
     {id:'mirrors',nm:'Mirrors',mt:'Behind',v:bad?'waiting':'2.6 s',s:bad?'wait':'good',w:bad?'Waiting':'Healthy',waiting:bad},
   ];
 }
 function mapHTML(stages){
-  return `<div class="map">${stages.map((s,i)=>`${i?`<div class="conn ${stages[i-1].cause?'stop':''}"></div>`:''}<button class="stage ${s.cause?'cause':''} ${s.waiting?'waiting':''}" data-stage="${s.id}" aria-label="${s.nm}: ${s.w}, ${s.mt} ${s.v}"><div class="nm">${s.nm}</div><div class="mt">${s.mt}</div><div class="v">${s.v}</div><div class="st">${st(s.s,s.w)}</div></button>`).join('')}</div>`;
+  return `<div class="map">${stages.map((s,i)=>`${i?`<div class="conn ${stages[i-1].cause?'stop':''}"></div>`:''}<button class="stage ${s.cause?'cause':''} ${s.waiting?'waiting':''}" data-stage="${s.id}" aria-label="${s.nm}: ${s.w}, ${s.mt} ${s.v}"><div class="nm">${s.nm}</div><div class="mt">${s.mt}</div><div class="v">${s.v}</div><div class="st">${st(s.s,s.w)}</div><div class="more">Details ›</div></button>`).join('')}</div>`;
 }
 
 V.pipeline = () => {
   const stages=stageModel(), bad=stuck();
   return `<div class="card"><p class="lab">Pipeline · data moves left to right</p>${mapHTML(stages)}
-    ${bad?`<div class="callout">${I.crit}<div><b>Holding things up: the writer.</b> Commits have failed since ${clock(T0)}. Kafka and the mirrors are waiting on it, not broken.</div></div>`:`<div class="callout ok">${I.good}<div>All 5 stages are running. Changes reach the lake in about 2 seconds.</div></div>`}</div>
+    ${bad?`<div class="callout">${I.crit}<div><b>Holding things up: the writer.</b> Commits have failed since ${clock(T0)}. Kafka and the mirrors are waiting on it, not broken. <a data-go="incident" style="cursor:pointer;text-decoration:underline">Open the incident</a></div></div>`:`<div class="callout ok">${I.good}<div>All 5 stages are running. Changes reach the lake in about 2 seconds.</div></div>`}</div>
   <div class="grid g-main" style="margin-top:16px">
     <div class="card"><p class="lab">Time behind at the end of the pipeline, last 45 minutes</p><div class="chart" id="c-pipe"></div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 0">${bad?`The line starts climbing at ${clock(T0)}, the same minute the writer's first commit failed. Capture and Kafka stayed flat, so they aren't the cause.`:'Flat and low: every stage is keeping up.'}</p></div>
@@ -395,7 +396,7 @@ V.recovery = () => {
   <div class="card hero"><div style="flex:1"><div class="kicker" id="rk">${S.phase==='recovering'?I.wait+' &nbsp;Catching up':I.good+' &nbsp;Caught up'}</div>
   <h1 id="rh">${S.phase==='recovering'?'The catalog is back. The writer is committing what Kafka held.':`Caught up in ${DATA.catch_up.toFixed(1)} s. All 3 tables are current.`}</h1>
   <p>"Moving" isn't the same as "correct", so run verify to prove nothing was lost or doubled.</p></div>
-  <button class="btn p" id="verify" ${S.phase==='recovering'?'disabled style="opacity:.5"':''}>${vf?'Verified':'Run verify'}</button></div>
+  <div style="text-align:right"><button class="btn p" id="verify" ${S.phase==='recovering'?'disabled style="opacity:.5"':''}>${vf?'Verified':'Run verify'}</button>${S.phase==='recovering'?'<div class="muted" style="font-size:12px;margin-top:4px">Available once caught up</div>':''}</div></div>
   <div class="grid g-2" style="margin-top:16px">
     <div class="card"><p class="lab">Time behind</p><div class="chart" id="c-rec"></div></div>
     <div class="card"><p class="lab">Verify · checks the lake against the source</p><div id="promises">${vf?promisesHTML(true):'<p class="muted" style="margin:0">Not run yet.</p>'}</div></div>
@@ -407,9 +408,9 @@ V.tables = () => {
   const b=S.backfill;
   return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><p class="lab" style="margin:0">Tables captured</p><button class="btn p sm" id="addtable">Add table</button></div>
   <table class="t"><thead><tr><th>Table</th><th>Rows</th><th>Behind</th><th>Status</th></tr></thead><tbody>
-  <tr><td><b>orders</b></td><td class="num">796</td><td class="num">${dur(stuck()?behind():2.1)}</td><td>${stuck()?st('crit','Stale'):st('good','Current')}</td></tr>
-  <tr><td><b>payments</b></td><td class="num">654</td><td class="num">${dur(stuck()?behind():2.4)}</td><td>${stuck()?st('crit','Stale'):st('good','Current')}</td></tr>
-  <tr><td><b>customers</b></td><td class="num">386</td><td class="num">${dur(stuck()?behind():3.2)}</td><td>${stuck()?st('crit','Stale'):st('good','Current')}</td></tr>
+  <tr><td><b>orders</b></td><td class="num">796</td><td class="num">${dur(stuck()?behind():2.1)}</td><td>${stuck()?st('crit','Behind'):st('good','Current')}</td></tr>
+  <tr><td><b>payments</b></td><td class="num">654</td><td class="num">${dur(stuck()?behind():2.4)}</td><td>${stuck()?st('crit','Behind'):st('good','Current')}</td></tr>
+  <tr><td><b>customers</b></td><td class="num">386</td><td class="num">${dur(stuck()?behind():3.2)}</td><td>${stuck()?st('crit','Behind'):st('good','Current')}</td></tr>
   ${b?`<tr class="click" data-go="backfill"><td><b>invoices</b></td><td class="num">${b.done?'825':'copying'}</td><td class="num">${b.done?'2.0 s':'–'}</td><td>${b.done?st('good','Current'):st('wait','Copying '+b.chunk+' of 10')}</td></tr>`:''}
   </tbody></table></div>`;
 };
@@ -524,6 +525,19 @@ function startBackfill(){
   setTimeout(tick,600);
 }
 
+/* ---------- test mode: ?test=1 logs every click for the facilitator ---------- */
+const TEST = new URLSearchParams(location.search).has('test');
+const LOG = []; const LT0 = Date.now();
+if(TEST){
+  const bar=document.querySelector('.proto');
+  bar.insertAdjacentHTML('beforeend','<button id="copylog" title="Copy the session log">Copy session log</button><button id="clearlog">New task</button>');
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('button,a,tr.click,[data-go],[data-stage]'); if(!el) return;
+    if(el.id==='copylog') return;
+    if(el.id==='clearlog'){ LOG.push({t:+((Date.now()-LT0)/1000).toFixed(1),view:S.view,what:'--- new task ---'}); return toast('Task marker added.'); }
+    LOG.push({t:+((Date.now()-LT0)/1000).toFixed(1),view:S.view,what:(el.innerText||el.getAttribute('aria-label')||'').trim().split('\n')[0].slice(0,60)});
+  },true);
+}
 /* ---------- helpers ---------- */
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),3200);}
 function copy(text,msg){ try{navigator.clipboard.writeText(text);}catch(e){} toast(msg); }
@@ -547,6 +561,7 @@ document.addEventListener('click',e=>{
   if(id==='simfix') simulateFix();
   if(id==='verify' && S.phase==='recovered') runVerify();
   if(id==='copytl') copy(timelineText(),'Timeline copied.');
+  if(id==='copylog') copy(LOG.map(l=>`${l.t}s\t${l.view}\t${l.what}`).join('\n'),`Session log copied (${LOG.length} clicks).`);
   if(id==='addtable') { S.view='addtable'; render(true); }
   if(id==='startbf') startBackfill();
 });

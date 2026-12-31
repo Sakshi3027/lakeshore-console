@@ -4,7 +4,16 @@ A UX case study: designing the control room for a change data capture pipeline, 
 
 When a data pipeline falls behind, the on-call engineer has three questions: is the data stale, where is it stuck, and is it safe to act? Today the answers are spread across five tools. The console puts them on one screen, in plain words.
 
-Work in progress.
+**[Read the case study](docs/case-study.md)** · **[Try the prototype](https://sakshi3027.github.io/lakeshore-console/prototype/)**
+
+| Phase | What's in it |
+|---|---|
+| [1. Research](docs/01-research.md) | Problem, competitive review, personas, journey map, principles |
+| [2. User flows](docs/02-user-flows.md) | Daily glance, investigate, safe restart, backfill |
+| [3. Wireframes](docs/03-wireframes.md) | Six screens with design notes and open questions |
+| [4. Prototype](docs/04-prototype.md) | Clickable, on real lakeshore data, and what changed from the wireframes |
+| [5. Review and test plan](docs/05-review-and-test-plan.md) | Heuristic review with fixes, usability script, tasks, notes sheet |
+| 6. Test results | After the sessions |
 
 ## 1. Research
 
@@ -42,7 +51,7 @@ Six screens in low fidelity, each with numbered design notes. [Decisions and ope
 
 ## 4. Hi-fi prototype
 
-A clickable prototype on real lakeshore data. Open [`docs/prototype/index.html`](docs/prototype/index.html) in a browser and switch scenarios from the bar at the top. [What changed from the wireframes, and why](docs/04-prototype.md)
+A clickable prototype on real lakeshore data. [Open it](https://sakshi3027.github.io/lakeshore-console/prototype/) and switch scenarios from the bar at the top. [What changed from the wireframes, and why](docs/04-prototype.md)
 
 **Overview during an incident**
 ![Overview during the incident](docs/img/hf-2-overview-incident.png)
@@ -62,7 +71,19 @@ A clickable prototype on real lakeshore data. Open [`docs/prototype/index.html`]
 **Backfill, retaking the snapshot**
 ![Backfill](docs/img/hf-8-backfill.png)
 
-## Coming next
+## 5. Review and testing
 
-5. Usability testing
-6. Case study
+A heuristic review found six issues before anyone saw the prototype, and all six are fixed. The usability sessions use six tasks, each tied to an open question from the wireframes. A test mode (`?test=1`) logs every click with a timestamp. [Review, script and notes sheet](docs/05-review-and-test-plan.md)
+
+**Recovery: catching up, then verify**
+![Catching up](docs/img/hf-7b-catching-up.png)
+
+## Running it
+
+The prototype is one HTML file with no build tools or dependencies. To change it, edit `prototype/src.html`, then run:
+
+```
+python3 prototype/build.py
+```
+
+This inlines the real lakeshore run data from `prototype/data.json` and writes `docs/prototype/index.html`.
