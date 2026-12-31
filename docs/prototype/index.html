@@ -154,6 +154,21 @@ table.t tr.click{cursor:pointer} table.t tr.click:hover td{background:#f8faf9}
 .toast.on{opacity:1}
 .muted{color:var(--ink2)}
 .row{display:flex;gap:12px;align-items:center}
+
+/* self-guided study */
+.study{position:fixed;right:20px;bottom:20px;width:360px;max-width:calc(100vw - 40px);background:#fff;border:2px solid #191919;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:18px;z-index:40;font-size:14px}
+.study .k{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#257de0;margin-bottom:6px}
+.study h3{margin:0 0 8px;font-size:16px;line-height:1.35}
+.study p{margin:0 0 12px;color:var(--ink2);font-size:13px}
+.study .scale{display:flex;gap:4px;margin:6px 0 4px}
+.study .scale button{flex:1;padding:8px 0;border:1px solid #c9d1cd;background:#fff;border-radius:6px;font-weight:600}
+.study .scale button.on{background:#191919;color:#fff;border-color:#191919}
+.study .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:10px}
+.study textarea{width:100%;font:inherit;font-size:13px;border:1px solid #c9d1cd;border-radius:8px;padding:8px;min-height:60px;margin-bottom:10px}
+.study .row2{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.study .min{background:none;border:0;color:var(--ink2);font-size:12px;text-decoration:underline;padding:0}
+.study.mini{width:auto;padding:10px 14px}
+body.studying .proto{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -538,6 +553,67 @@ if(TEST){
     LOG.push({t:+((Date.now()-LT0)/1000).toFixed(1),view:S.view,what:(el.innerText||el.getAttribute('aria-label')||'').trim().split('\n')[0].slice(0,60)});
   },true);
 }
+
+/* ---------- self-guided study: ?study=1 ---------- */
+const STUDY = new URLSearchParams(location.search).has('study');
+const TASKS = [
+ {set:()=>setScenario('healthy'), title:"It's 9 a.m. Your manager asks: is this morning's data up to date?", hint:"Look around the screen. When you know what you'd tell her, click Done.", ask:"What would you tell her?"},
+ {set:()=>setScenario('incident'), title:"It's 2 a.m. and you've been paged because data is late. Find out what's wrong and where.", hint:"Click around however you like. Click Done when you think you know the cause.", ask:"What's wrong, and where?"},
+ {set:()=>{}, title:"Look at Kafka and the mirrors. Does either of them need fixing right now?", hint:"Carry on from where you are.", ask:"Do they need fixing? Why?"},
+ {set:()=>{}, title:"Do whatever you think is the right thing to fix this problem.", hint:"Any buttons are fine to click. Nothing real happens. Click Done when you've done what you'd do.", ask:"What did you do, and why?"},
+ {set:()=>{ S.scn='incident'; RESUME=NOW+120; RECOVER_END=RESUME+120; S.phase='recovered'; S.view='overview'; S.backfill=null; render(true); }, title:"The database team says the problem is fixed. Make sure everything is really OK and that no data was lost.", hint:"Click Done when you're sure.", ask:"How do you know nothing was lost?"},
+ {set:()=>setScenario('backfill'), title:"Add a new table called invoices. A message will appear while it copies.", hint:"Click Done once the copy finishes.", ask:"What did the yellow message mean? Did you need to do anything?"},
+];
+const ST = {i:-1, step:'intro', t0:0, clicks:[], answers:[], mini:false};
+function studyStart(){ document.body.classList.add('studying'); studyDraw(); }
+function studyNow(){ return +((Date.now()-ST.t0)/1000).toFixed(1); }
+function studyDraw(){
+  let el=document.getElementById('study'); if(!el){ el=document.createElement('div'); el.id='study'; document.body.appendChild(el); }
+  el.className='study'+(ST.mini?' mini':'');
+  if(ST.mini){ el.innerHTML=`<button class="min" id="st-max">Show task ${ST.i+1} of ${TASKS.length}</button>`; return; }
+  if(ST.step==='intro'){
+    el.innerHTML=`<div class="k">Usability test · about 10 minutes</div><h3>Thanks for helping!</h3><p>This is a design for a tool that watches a data pipeline. You'll get 6 short tasks. There are no wrong answers: if something is confusing, that's the design's fault, and exactly what I want to learn.</p><p>Nothing you click changes anything real. Your clicks are counted to see what's easy to find.</p><div class="row2"><span></span><button class="btn p" id="st-go">Start task 1</button></div>`;
+  } else if(ST.step==='task'){
+    const t=TASKS[ST.i];
+    el.innerHTML=`<div class="k">Task ${ST.i+1} of ${TASKS.length}</div><h3>${t.title}</h3><p>${t.hint}</p><div class="row2"><button class="min" id="st-min">Hide this box</button><button class="btn p" id="st-done">Done</button></div>`;
+  } else if(ST.step==='rate'){
+    const t=TASKS[ST.i], a=ST.answers[ST.i]||{};
+    el.innerHTML=`<div class="k">Task ${ST.i+1} of ${TASKS.length} · quick questions</div><h3>${t.ask}</h3><textarea id="st-say" placeholder="A sentence is plenty">${a.say||''}</textarea>
+    <h3 style="font-size:14px">How easy was that?</h3><div class="scale">${[1,2,3,4,5,6,7].map(n=>`<button data-r="${n}" class="${a.ease===n?'on':''}">${n}</button>`).join('')}</div><div class="ends"><span>Very hard</span><span>Very easy</span></div>
+    <div class="row2"><span class="muted" style="font-size:12px" id="st-need"></span><button class="btn p" id="st-next">${ST.i===TASKS.length-1?'Finish':'Next task'}</button></div>`;
+  } else if(ST.step==='wrap'){
+    el.innerHTML=`<div class="k">Last questions</div><h3>What was the most confusing moment?</h3><textarea id="st-w1"></textarea><h3>If you could change one thing, what would it be?</h3><textarea id="st-w2"></textarea><div class="row2"><span></span><button class="btn p" id="st-fin">See my results</button></div>`;
+  } else if(ST.step==='end'){
+    el.innerHTML=`<div class="k">All done, thank you!</div><h3>Copy your results and send them to Sakshi.</h3><p>Click Copy, then paste it in a message to her (WhatsApp, text or email).</p><textarea id="st-out" readonly style="min-height:120px;font-size:11.5px">${studyText().replace(/</g,'&lt;')}</textarea><div class="row2"><span></span><button class="btn p" id="st-copy">Copy results</button></div>`;
+  }
+}
+function studyText(){
+  const L=['lakeshore Console test results',''];
+  TASKS.forEach((t,i)=>{ const a=ST.answers[i]||{}; L.push(`T${i+1} ease ${a.ease||'-'}/7, ${a.secs??'-'} s, ${a.clicks?a.clicks.length:0} clicks`); L.push(`  said: ${a.say||''}`); L.push(`  clicked: ${(a.clicks||[]).join(' > ')}`); });
+  L.push('', 'Most confusing: '+(ST.w1||''), 'One change: '+(ST.w2||''));
+  return L.join('\n');
+}
+function studyBegin(i){ ST.i=i; ST.step='task'; ST.mini=false; ST.clicks=[]; ST.t0=Date.now(); TASKS[i].set(); studyDraw(); }
+if(STUDY){
+  document.addEventListener('click',e=>{
+    const box=e.target.closest('#study');
+    if(!box){
+      if(ST.step==='task'){ const el=e.target.closest('button,a,tr.click,[data-go],[data-stage]'); if(el) ST.clicks.push((el.innerText||el.getAttribute('aria-label')||'').trim().split('\n')[0].slice(0,40)); }
+      return;
+    }
+    const id=e.target.closest('button')?.id, r=e.target.closest('[data-r]');
+    if(id==='st-go') studyBegin(0);
+    if(id==='st-min'){ ST.mini=true; studyDraw(); }
+    if(id==='st-max'){ ST.mini=false; studyDraw(); }
+    if(id==='st-done'){ ST.answers[ST.i]={secs:studyNow(),clicks:ST.clicks.slice()}; ST.step='rate'; studyDraw(); }
+    if(r){ const a=ST.answers[ST.i]; a.say=document.getElementById('st-say').value; a.ease=+r.dataset.r; studyDraw(); }
+    if(id==='st-next'){ const a=ST.answers[ST.i]; a.say=document.getElementById('st-say').value; if(!a.ease){ document.getElementById('st-need').textContent='Pick a number first'; return; } if(ST.i<TASKS.length-1) studyBegin(ST.i+1); else { ST.step='wrap'; studyDraw(); } }
+    if(id==='st-fin'){ ST.w1=document.getElementById('st-w1').value; ST.w2=document.getElementById('st-w2').value; ST.step='end'; studyDraw(); }
+    if(id==='st-copy'){ const t=document.getElementById('st-out'); t.select(); try{navigator.clipboard.writeText(t.value);}catch(err){} toast('Results copied. Paste them in a message to Sakshi.'); }
+  },true);
+  studyStart();
+}
+
 /* ---------- helpers ---------- */
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),3200);}
 function copy(text,msg){ try{navigator.clipboard.writeText(text);}catch(e){} toast(msg); }

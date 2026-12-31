@@ -37,6 +37,24 @@ The four open questions from the wireframes:
 
 Five people is enough to find most of the serious problems in a flow this size. Three is a fine start.
 
+### Easiest way: self-guided
+
+Send each person this link: `https://sakshi3027.github.io/lakeshore-console/prototype/?study=1`
+
+The page walks them through everything by itself:
+- A box in the corner shows one task at a time and sets up each scenario automatically.
+- When they click **Done**, it asks what they found and how easy it was, from 1 to 7.
+- It records how long each task took and what they clicked.
+- At the end, it gives them a **Copy results** button so they can paste everything back in a message.
+
+It takes about 10 minutes and needs no call.
+
+![A task in the self-guided test](img/study-task.png)
+
+### With a call (richer, optional)
+
+Watching someone think out loud shows more than the self-guided box. If a friend has 20 minutes for a call, use the moderated version below.
+
 ### Setup
 - **Link:** `https://sakshi3027.github.io/lakeshore-console/prototype/?test=1` (works once GitHub Pages is on for the repo, from `main` and `/docs`). `?test=1` adds **Copy session log** and **New task** buttons to the top bar. The log records every click with a timestamp.
 - **You control the scenario bar.** Set each task's scenario before handing over. Ask the participant to ignore the black bar.
