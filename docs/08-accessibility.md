@@ -23,7 +23,7 @@ The scan was clean apart from headings because the visual system was built with 
 | 5 | Charts announced only a title | Screen reader users | Each chart describes itself, for example "Seconds behind over time. Highest 14 min at 02:28. Latest 14 min at 02:28." |
 | 6 | No way past the navigation | Keyboard users | A "Skip to content" link |
 | 7 | The current tab was shown only by a coloured underline | Screen reader users | The current tab is marked with `aria-current="page"` |
-| 8 | Chart axis labels were light grey (about 3:1) | Low vision | Darkened to about 4.8:1 |
+| 8 | Chart axis labels were light grey (3.1:1 against white) | Low vision | Darkened to 4.9:1 |
 | 9 | Screen changes happened silently | Screen reader users | The main area announces changes |
 
 **Keyboard-only test of the incident flow, after the fixes:**

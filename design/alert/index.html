@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#191919}
+.wrap{width:1320px;padding:28px 32px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#55605b;margin:0 0 22px;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr 360px;gap:26px;align-items:start}
+.lab{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+.bad .lab{color:#a82526}.good .lab{color:#006c10}
+.chat{border:1px solid #e3e8e5;border-radius:12px;background:#fbfcfb;padding:14px 16px}
+.msg{display:flex;gap:10px}
+.av{width:36px;height:36px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px}
+.who{font-weight:700;font-size:14px}.who span{font-weight:400;color:#8a9490;font-size:12px;margin-left:6px}
+.app{display:inline-block;font-size:10px;font-weight:700;background:#e3e8e5;color:#55605b;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:1px}
+.body{font-size:14px;line-height:1.45;margin-top:3px}
+pre{margin:6px 0 0;background:#f1f3f2;border-radius:6px;padding:8px 10px;font-size:12px;white-space:pre-wrap;color:#333}
+.att{border-left:4px solid #dc3c3d;background:#fff;border-radius:4px;padding:10px 12px;margin-top:8px;box-shadow:0 0 0 1px #e3e8e5}
+.att h3{margin:0 0 4px;font-size:15px}
+.att p{margin:0 0 6px;font-size:13.5px;color:#333}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:13px;margin:8px 0}
+.kv b{color:#55605b;font-weight:600}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.b{border:1px solid #c9d1cd;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:600;background:#fff}
+.b.p{background:#1f3b34;color:#fff;border-color:#1f3b34}
+.foot{font-size:12px;color:#69736f;margin-top:8px}
+.notes{margin-top:12px;font-size:13px;color:#333;line-height:1.5}
+.notes li{margin-bottom:6px}
+.phone{width:340px;height:560px;border-radius:44px;border:10px solid #111;background:linear-gradient(160deg,#20352f,#0d1714);position:relative;overflow:hidden;color:#fff}
+.time{text-align:center;font-size:64px;font-weight:300;margin-top:48px;letter-spacing:-.02em}
+.date{text-align:center;font-size:15px;opacity:.85}
+.push{position:absolute;left:12px;right:12px;top:200px;background:rgba(245,247,246,.92);color:#111;border-radius:18px;padding:12px 14px;font-size:13.5px}
+.push .h{display:flex;align-items:center;gap:8px;font-size:12px;color:#55605b;margin-bottom:4px}
+.push .ic{width:20px;height:20px;border-radius:5px;background:#1f3b34;display:flex;align-items:center;justify-content:center}
+.push b{display:block;font-size:14px;margin-bottom:2px}
+.push2{top:318px;opacity:.95}
+</style></head><body><div class="wrap">
+<h1>The alert: where the incident starts</h1>
+<p class="sub">The page Maya gets at 2:19 a.m. decides how the next ten minutes go. Same incident, two alerts.</p>
+<div class="cols">
+ <div class="bad"><div class="lab">✕ Before: a typical lag alert</div>
+  <div class="chat"><div class="msg"><div class="av" style="background:#8a9490">M</div><div>
+   <div class="who">monitoring<span class="app">APP</span><span>2:19 AM</span></div>
+   <div class="body">[FIRING:1] ConsumerLagHigh
+<pre>alertname=ConsumerLagHigh group=lakeshore-writer
+topic=shop.orders partition=3 lag=41200
+severity=page</pre></div></div></div></div>
+  <ul class="notes"><li>Names a metric, not the problem. Is data stale? Which tables?</li><li>Says nothing about the cause. Lag on Kafka points at Kafka, which is the one stage working fine.</li><li>No link to anything that helps. The next step is opening five tools.</li></ul>
+ </div>
+ <div class="good"><div class="lab">✓ After: the lakeshore alert</div>
+  <div class="chat"><div class="msg"><div class="av" style="background:#1f3b34">L</div><div style="flex:1">
+   <div class="who">lakeshore<span class="app">APP</span><span>2:19 AM</span></div>
+   <div class="att"><h3>orders, payments, customers are 5 min behind</h3>
+    <p><b>Cause:</b> the catalog database isn't answering, so the writer can't save to the lake. The writer itself is fine.</p>
+    <div class="kv"><b>Data loss</b><span>None. Kafka is holding every change.</span><b>Started</b><span>02:14 · getting worse by 1 min per min</span><b>Do first</b><span>Check the catalog database (catalog-db, port 15433). Restarting the writer won't help.</span></div>
+    <div class="btns"><span class="b p">Open incident</span><span class="b">I'm on it</span><span class="b">Copy details for DB team</span></div>
+    <div class="foot">Fires when any table is more than 5 min behind. Updates this message as it changes, no new alerts.</div>
+   </div></div></div></div>
+  <ul class="notes"><li>The headline is the impact, in tables and minutes, the same words as the console.</li><li>The cause and the first step are in the alert, so the right action can start before the laptop opens.</li><li>"Open incident" goes straight to the incident view, not to a home page.</li><li>One message that updates, not a new alert every minute.</li></ul>
+ </div>
+ <div><div class="lab" style="color:#191919">On the lock screen</div>
+  <div class="phone"><div class="time">2:19</div><div class="date">Thursday, December 31</div>
+   <div class="push"><div class="h"><span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M2 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2" stroke="#7fd1a8" stroke-width="3" stroke-linecap="round"/></svg></span>LAKESHORE · now</div><b>3 tables 5 min behind</b>Catalog database isn't answering. No data lost. Tap to open the incident.</div>
+   <div class="push push2"><div class="h"><span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M2 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2" stroke="#7fd1a8" stroke-width="3" stroke-linecap="round"/></svg></span>LAKESHORE · 2:31</div><b>Resolved: all 3 tables current</b>Caught up in 1.0 s. Run verify to confirm nothing was lost.</div>
+  </div>
+  <ul class="notes"><li>The lock screen shows about two lines, so they carry impact, cause and the fact that nothing is lost.</li><li>The resolved message still asks for verify, because moving isn't the same as correct.</li></ul>
+ </div>
+</div></div></body></html>
