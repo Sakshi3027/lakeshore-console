@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lakeshore Console case study</title>
+<meta name="claude:search" content="A UX case study for a monitoring console for a data pipeline: research, user flows, wireframes, a clickable prototype, usability testing, a second design round, a phone version, an alert design, an accessibility audit, a design system and a live version wired to the real pipeline. Dark green and white, with screenshots and before and after comparisons. A product design portfolio case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#141a18;--ink2:#55605b;--line:#e3e8e5;--soft:#f4f6f5;--brand:#1f3b34;--shore:#7fd1a8;--crit:#a82526;--good:#006c10}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block;border-radius:12px;border:1px solid var(--line)}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}
+h3{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 14px;max-width:68ch}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.k{font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 10px}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--brand);color:#fff;padding:56px 0 0;overflow:hidden}
+.hero h1{font-size:clamp(36px,6vw,58px);line-height:1.03;letter-spacing:-.03em;margin:0 0 16px;max-width:15ch}
+.hero .lede{font-size:20px;color:#cfe3dc;max-width:58ch;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:15px;color:#b9cfc7;margin-bottom:26px}
+.meta b{color:#fff;font-weight:600;display:block}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:40px}
+.cta a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid #4d6d64;color:#fff}
+.cta a.p{background:var(--shore);color:#0e1f19;border-color:var(--shore)}
+.cta a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.shot{border:0;border-radius:14px 14px 0 0;box-shadow:0 -10px 60px rgba(0,0,0,.35)}
+</style>
+<header class="hero"><div class="wrap">
+<h1>A control room for a data pipeline</h1>
+<p class="lede">When data falls behind, an on-call engineer has three questions: is it really stale, where is it stuck, and is it safe to act? I designed the console that answers them in plain words, tested it with a real person, changed it based on what went wrong, and then connected it to the real pipeline.</p>
+<div class="meta"><div><b>Role</b>Sole designer and builder</div><div><b>Built on</b>lakeshore, my CDC pipeline</div><div><b>Methods</b>Research · flows · wireframes · prototype · testing · accessibility</div></div>
+<div class="cta"><a class="p" href="prototype/">Try the prototype</a><a href="design-system/">Design system</a><a href="https://github.com/Sakshi3027/lakeshore-console">GitHub</a></div>
+<img class="shot" src="img/hf-3-incident.png" alt="The incident screen: a headline saying orders, payments and customers are 14 min behind because the catalog database isn't answering, the cause in a red callout, and a pipeline map with the writer marked Stuck">
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.qs{display:grid;gap:12px;margin-top:10px}
+.q{background:var(--soft);border-radius:12px;padding:16px 18px}
+.q b{display:block;font-size:19px}
+.q span{color:var(--ink2);font-size:15px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="problem"><div class="wrap two">
+<div><p class="k">The problem</p><h2>Five tools, no answer</h2>
+<p>A company copies its app database into a lakehouse so analysts can query it. When the copy falls behind, the first person to notice is usually an analyst looking at yesterday's numbers. The engineer then checks the database, capture, Kafka, the writer and the mirrors one tool at a time.</p>
+<p>I reviewed how Fivetran, Airbyte, Confluent and Debezium setups show pipeline health. Each shows one stage, or shows syncs. None ties the stages together, none says whether an action is safe, and none says whether the data is <em>correct</em>, only whether a process is running.</p></div>
+<div class="qs"><div class="q"><b>Is the data actually stale?</b><span>Which tables, and since when</span></div><div class="q"><b>Where is it stuck?</b><span>Database, capture, Kafka, writer or mirrors</span></div><div class="q"><b>Is it safe to act?</b><span>Will a restart lose or double anything?</span></div></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0 28px}
+.st{border-top:4px solid var(--brand);padding:10px 2px 0;font-size:15px}
+.st b{display:block;font-size:16px}
+.st span{color:var(--ink2)}
+</style>
+<section id="process"><div class="wrap">
+<p class="k">Process</p><h2>From research to a working tool</h2>
+<div class="steps">
+<div class="st"><b>Research</b><span>Tools review, 2 personas, journey map</span></div>
+<div class="st"><b>Flows</b><span>Glance, investigate, safe restart, backfill</span></div>
+<div class="st"><b>Wireframes</b><span>6 screens, numbered notes</span></div>
+<div class="st"><b>Prototype</b><span>Clickable, on real run data</span></div>
+<div class="st"><b>Testing</b><span>Heuristic review, then a real tester</span></div>
+<div class="st"><b>Round 2</b><span>Three fixes from what went wrong</span></div>
+<div class="st"><b>Beyond</b><span>Phone, alert, accessibility, live</span></div>
+</div>
+<img src="img/journey-map.png" alt="Journey map of a stale-data incident: notice, triage, locate, act, confirm, tell people, with the lowest points at locate and act">
+<p style="margin-top:14px;color:var(--ink2)">The journey's low points are <b>locate</b> (five tools to find the stuck stage) and <b>act</b> (a restart made on faith). The design had to be strongest there.</p>
+</div></section>
+
+<style>
+.dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px;align-items:center;margin-bottom:48px}
+.dec:nth-child(even){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.dec:nth-child(even) .txt{order:2}
+@media(max-width:860px){.dec,.dec:nth-child(even){grid-template-columns:minmax(0,1fr)}.dec:nth-child(even) .txt{order:0}}
+</style>
+<section id="decisions"><div class="wrap">
+<p class="k">Key decisions</p><h2>Point at the cause, not the symptoms</h2>
+<div>
+<div class="dec"><div class="txt"><h3>One stage is Stuck, the rest are Waiting</h3><p>In a real incident one stage breaks and everything after it backs up. A dashboard that turns them all red sends the engineer to the wrong place. Only the cause is <b>Stuck</b>. Downstream stages read <b>Waiting</b>, in grey with a clock, and Kafka reads <b>Holding</b>, because it's doing its job.</p></div><img src="img/hf-4-pipeline.png" alt="Pipeline map with Postgres and Capture healthy, Kafka holding 41,200 changes, the writer stuck and the mirrors waiting"></div>
+<div class="dec"><div class="txt"><h3>Safe isn't the same as useful</h3><p>The restart dialog answers the real fears: nothing half written, nothing lost, nothing doubled. Then it says plainly that restarting is harmless here but won't fix anything, because the catalog database is down. The useful action is the primary button.</p></div><img src="img/hf-6-restart.png" alt="Restart dialog with a safety checklist and the verdict: safe to restart, but it won't fix this"></div>
+</div></div></section>
+
+<style>
+.hl{background:#fff6cc;border-radius:16px;padding:28px 30px;margin:8px 0 26px}
+.hl .n{font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:8px}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:20px 0 28px}
+.f{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.f b{display:block;margin-bottom:4px}
+.f span{color:var(--ink2);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.fail{background:#fdeeee;color:var(--crit)}.pass{background:#e9f7ec;color:var(--good)}
+</style>
+<section id="testing"><div class="wrap">
+<p class="k">Testing</p><h2>A true fact that still misleads</h2>
+<p>Before showing it to anyone, I checked the prototype against usability heuristics and fixed six issues. Then I built a self-guided test into the page: six tasks, a question after each, and click and time logging. The first participant answered "is the data current?" in 8 seconds. Then they failed three tasks, while rating every task 7 out of 7.</p>
+<div class="find">
+<div class="f"><span class="tag fail">Failed</span><b>Blamed the writer</b><span>The overview said "the writer can't save", so they decided to fix the writer. The real cause was two clicks away.</span></div>
+<div class="f"><span class="tag fail">Failed</span><b>Trusted an old check</b><span>They quoted "All 9 promises held · last verify 01:00" as proof nothing was lost. That check ran before the incident.</span></div>
+<div class="f"><span class="tag pass">Passed</span><b>Read "waiting" right</b><span>"Kafka is holding changes for the writer." The Stuck and Waiting language worked as designed.</span></div>
+</div>
+<div class="hl"><div class="n">A status is only as trustworthy as its timestamp, and people don't read timestamps.</div><p style="margin:0">Round 2 makes the correctness card turn amber, "Not checked since the incident", and offers <b>Run verify now</b>. The headline now names the cause instead of the symptom.</p></div>
+<img src="img/ba-2-verify.png" alt="Before: the correctness card says all 9 promises held. After: it says not checked since the incident, with a Run verify now button">
+<img src="img/ba-1-cause.png" alt="Before: the headline blames the writer. After: the headline says the catalog database isn't answering" style="margin-top:16px">
+</div></section>
+
+<section id="phone"><div class="wrap">
+<p class="k">Phone</p><h2>The first screen is a phone at 2 a.m.</h2>
+<p>On a phone, the cause and the two actions come before the pipeline map, and the map turns vertical. Designing it exposed an ordering problem on the laptop too, so now the answer comes first everywhere.</p>
+<img src="img/mobile.png" alt="Five phone screens: overview, incident, writer, safe restart and the incident in dark mode">
+</div></section>
+
+<section id="alert"><div class="wrap">
+<p class="k">Alert</p><h2>The incident starts before the console opens</h2>
+<p>A typical lag alert names a metric and points at Kafka, the one stage working fine. The lakeshore alert leads with impact in the console's words, gives the cause and the first step, says no data is lost, and links straight into the incident.</p>
+<img src="img/alert.png" alt="A typical lag alert next to the lakeshore alert, and the alert on a phone lock screen">
+</div></section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0 24px}
+.sv{background:var(--soft);border-radius:12px;padding:16px 18px}
+.sv b{display:block;font-size:30px;letter-spacing:-.02em}
+.sv span{color:var(--ink2);font-size:15px}
+</style>
+<section id="access"><div class="wrap two">
+<div><p class="k">Accessibility and the system</p><h2>Built for everyone on the rota</h2>
+<p>An automated audit with axe-core on all nine screens, plus keyboard and screen reader review, found nine problems. Examples: rows that couldn't be reached with Tab, and a dialog that let focus escape. All are fixed. Every status carries a colour, an icon and a word.</p>
+<p>The rules are written down in a <a href="design-system/">design system</a>: status meanings, colour with contrast ratios, type, components and words. Dark mode is designed separately, not inverted.</p>
+<div class="stats"><div class="sv"><b>0</b><span>axe violations, light and dark</span></div><div class="sv"><b>9</b><span>keyboard and screen reader fixes</span></div><div class="sv"><b>4.5:1+</b><span>contrast on every text pair</span></div></div></div>
+<img src="img/dark-2-pipeline.png" alt="The pipeline map in dark mode">
+</div></section>
+
+<section id="live"><div class="wrap">
+<p class="k">Live</p><h2>Then I connected it to the real pipeline</h2>
+<p>A small server reads lakeshore's status every two seconds, and a tested set of rules turns it into the console's language: which stage is the cause and which are only waiting. I stopped the catalog database in the lab, and the console said exactly what the design promised.</p>
+<img src="img/live-2-incident.png" alt="Live console: all 3 tables are at least 1 min behind because the catalog database isn't answering">
+<p style="margin-top:16px">Real data caught two things the prototype couldn't. Capture got blamed when only its metrics endpoint was off, so the rule now trusts the replication slot instead. And with the catalog down, every delay read "unknown", so the console now says "at least 1 min behind".</p>
+</div></section>
+
+<style>
+footer{background:var(--brand);color:#cfe3dc;padding:56px 0}
+footer h2{color:#fff}
+footer ul{margin:0 0 24px;padding-left:20px;max-width:70ch}
+footer li{margin-bottom:8px}
+footer a{color:#fff}
+</style>
+<footer><div class="wrap">
+<h2>What I'm taking away</h2>
+<ul>
+<li><b>Design against real behaviour early.</b> Real data overturned a wireframe headline: one stuck writer stalls every table.</li>
+<li><b>Watch what people do, not what they rate.</b> 7 out of 7 on tasks they failed.</li>
+<li><b>Label what you estimate.</b> "At least 1 min" beats "unknown" when someone has to decide.</li>
+</ul>
+<div class="cta" style="margin:0"><a class="p" href="prototype/">Try the prototype</a><a href="https://github.com/Sakshi3027/lakeshore-console">Read the full write-up on GitHub</a></div>
+</div></footer>
+</body></html>

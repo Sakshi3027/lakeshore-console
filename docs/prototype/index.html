@@ -291,7 +291,7 @@ function lineChart(el, pts, o){
   const fmt = o.fmt || (v=>v.toFixed(0));
   let g='';
   for(let k=0;k<=nt;k++){const v=k*ystep; g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" style="fill:var(--tick)">${fmt(v)}</text>`;}
-  const step = (x1-x0)>3000?600:300;
+  const step = (x1-x0)>3000?600:(x1-x0)>900?300:60;
   for(let t=Math.ceil(x0/step)*step;t<=x1;t+=step) g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle" font-size="11" style="fill:var(--tick)">${clock(t)}</text>`;
   if(o.threshold!=null) g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(o.threshold)}" y2="${Y(o.threshold)}" style="stroke:var(--line2)" stroke-dasharray="4 4"/><text x="${W-P.r}" y="${Y(o.threshold)-5}" text-anchor="end" font-size="11" style="fill:var(--ink2)">alert at ${fmt(o.threshold)}</text>`;
   (o.marks||[]).forEach(m=>{ g+=`<line x1="${X(m.t)}" x2="${X(m.t)}" y1="${P.t}" y2="${H-P.b}" style="stroke:${m.c||'var(--crit)'}" stroke-width="1" stroke-dasharray="2 3"/><text x="${X(m.t)+5}" y="${P.t+11}" font-size="11" style="fill:${m.c||'var(--crit-ink)'}">${m.label}</text>`; });
@@ -313,7 +313,7 @@ function lineChart(el, pts, o){
   svg.addEventListener('mouseleave',()=>{tip.style.opacity=0;xh.setAttribute('opacity',0);dot.setAttribute('opacity',0);});
 }
 const dur = s => s<60 ? `${s.toFixed(s<10?1:0)} s` : `${Math.round(s/60)} min`;
-const minfmt = v => v<60? Math.round(v)+'s' : Math.round(v/60)+'m';
+const minfmt = v => v<60? Math.round(v)+'s' : (v%60? (v/60).toFixed(1).replace(/\.0$/,'') : v/60)+'m';
 
 /* ---------- derived numbers ---------- */
 function behind(){
@@ -612,6 +612,65 @@ if(TEST){
   },true);
 }
 
+
+/* ---------- live mode: ?live=1, served by live/serve.py against a running lakeshore ---------- */
+const LIVE = new URLSearchParams(location.search).has('live');
+let LV = null, LVerr = null, LVat = 0;
+const tod = t => ((t - new Date().getTimezoneOffset()*60) % 86400 + 86400) % 86400;
+const esc = x => String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function liveStages(){ return (LV&&LV.model&&LV.model.stages||[]).map(x=>({...x, nm:esc(x.nm), mt:esc(x.mt), v:esc(x.v), w:esc(x.w)})); }
+function liveBanner(){
+  if(LVerr) return `<div class="callout warn" style="margin:0 0 16px">${I.warn}<div><b>Can't reach the console server.</b> Start it with <code>live/serve.py</code>, using lakeshore's environment. ${esc(LVerr)}</div></div>`;
+  if(!LV||!LV.model) return `<div class="card" style="margin-bottom:16px">Connecting to lakeshore…</div>`;
+  if(LV.model.error) return `<div class="callout warn" style="margin:0 0 16px">${I.warn}<div><b>lakeshore status failed:</b> ${esc(LV.model.error)}</div></div>`;
+  return '';
+}
+function liveHero(){
+  const m=LV.model, bad=m.incident;
+  return `<div class="card hero ${bad?'bad':''}"><div style="flex:1"><div class="kicker">${bad?I.crit+' Live · something is behind':I.good+' &nbsp;Live · everything current'}</div><h1>${esc(m.headline)}</h1><p>Sampled from the running pipeline every 2 s. A table counts as behind past ${m.threshold} s.</p></div>${bad?'<button class="btn p" data-go="incident">See what\'s wrong</button>':''}</div>`;
+}
+const LV_VIEWS = {
+  overview(){ const b=liveBanner(); if(!LV||!LV.model||LV.model.error) return b;
+    const m=LV.model;
+    const rows=m.tables.map(t=>`<tr class="click" tabindex="0" role="link" data-go="${m.incident?'incident':'pipeline'}"><td><b>${esc(t.name)}</b></td><td class="num">${t.behind==null?'no data yet':(m.estimated?'at least ':'')+dur(t.behind)+' behind'}</td><td class="hide-sm" style="width:200px"><div class="spark" data-t="${esc(t.name)}"></div></td><td>${t.state==='behind'?st('crit','Behind'):t.state==='current'?st('good','Current'):st('wait','Unknown')}</td></tr>`).join('');
+    return b+liveHero()+`<div class="grid g-main" style="margin-top:16px"><div class="card"><p class="lab">Freshness by table</p><table class="t"><thead><tr><th>Table</th><th>Behind</th><th class="hide-sm">Last 15 min</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="grid" style="align-content:start"><div class="card"><p class="lab">Correctness</p><div class="row">${I.info}<b>Run verify after any incident</b></div><p class="muted" style="margin:4px 0 0;font-size:13px">Live mode shows freshness. To prove nothing was lost or doubled, run <code>lakeshore verify</code>.</p></div>
+    <button class="card cardlink" data-go="pipeline"><p class="lab">Pipeline</p><div class="mini">${m.stages.map(x=>`<i class="${x.s==='crit'?'bad':x.s==='wait'?'wait':''}" title="${esc(x.nm)}"></i>`).join('')}</div><p class="muted" style="margin:8px 0 0;font-size:13px">${m.cause?esc(m.stages.find(x=>x.cause).nm)+' is holding things up.':'5 stages, all running.'}</p></button></div></div>`; },
+  pipeline(){ const b=liveBanner(); if(!LV||!LV.model||LV.model.error) return b; const m=LV.model;
+    return b+`<h1 class="sr">Pipeline</h1><div class="card"><p class="lab">Pipeline · live</p>${m.cause?`<div class="callout" style="margin:0 0 14px">${I.crit}<div><b>Holding things up: ${esc(m.stages.find(x=>x.cause).nm)}.</b> ${esc(m.cause_text[0].toUpperCase()+m.cause_text.slice(1))}.</div></div>`:`<div class="callout ok" style="margin:0 0 14px">${I.good}<div>All 5 stages are running.</div></div>`}${mapHTML(liveStages())}</div>
+    <div class="card" style="margin-top:16px"><p class="lab">Most behind table, last 15 minutes</p><div class="chart" id="c-live"></div></div>`; },
+  incident(){ const b=liveBanner(); if(!LV||!LV.model||LV.model.error) return b; const m=LV.model;
+    if(!m.incident) return b+`<div class="card hero"><div><div class="kicker">${I.good} &nbsp;No open incidents</div><h1>Nothing needs attention.</h1><p>Stop the writer or the catalog database in the lab to see this page change.</p></div></div>`;
+    return b+liveHero()+`<div class="card" style="margin-top:16px"><p class="lab">Where it's stuck</p>${mapHTML(liveStages())}</div><div class="card" style="margin-top:16px"><p class="lab">How far behind, last 15 minutes</p><div class="chart" id="c-live"></div></div>`; },
+  tables(){ const b=liveBanner(); if(!LV||!LV.model||LV.model.error) return b;
+    return b+`<h1 class="sr">Tables</h1><div class="card"><p class="lab">Tables captured · live</p><table class="t"><thead><tr><th>Table</th><th>Behind</th><th>Status</th></tr></thead><tbody>${LV.model.tables.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td class="num">${t.behind==null?'–':dur(t.behind)}</td><td>${t.state==='behind'?st('crit','Behind'):t.state==='current'?st('good','Current'):st('wait','Unknown')}</td></tr>`).join('')}</tbody></table></div>`; },
+  stage(){ const b=liveBanner(); if(!LV||!LV.model) return b; const x=LV.model.stages.find(y=>y.id===S.stage)||LV.model.stages[0];
+    return b+`<div class="crumb"><button class="lnk" data-go="pipeline">Pipeline</button> › ${esc(x.nm)}</div><div class="card hero ${x.cause?'bad':''}"><div><div class="kicker">${st(x.s,esc(x.w))}</div><h1>${esc(x.nm)}: ${esc(x.mt.toLowerCase())} ${esc(x.v)}</h1><p>${x.detail?esc(x.detail):x.waiting?'Waiting on the stage before it. It will catch up by itself.':'Nothing wrong here.'}</p></div></div>`; },
+};
+function liveCharts(){
+  const h=(LV&&LV.history)||[]; if(!h.length) return;
+  const worst=h.map(r=>[tod(r.t), Math.max(0,...Object.values(r.tables).filter(v=>v!=null))]);
+  const el=document.getElementById('c-live'); if(el && worst.length>1) lineChart(el,worst,{fmt:minfmt,tipfmt:v=>dur(v),unitword:'behind',label:'Seconds behind, most behind table',threshold:LV.model.threshold,ymin:LV.model.threshold*1.5});
+  document.querySelectorAll('.spark').forEach(sp=>{
+    const pts=h.map(r=>r.tables[sp.dataset.t]).map(v=>v==null?0:v); if(pts.length<2) return;
+    const mx=Math.max(LV.model.threshold,...pts), w=200,hh=26;
+    sp.innerHTML=`<svg width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}" aria-hidden="true"><path d="${pts.map((v,i)=>(i?'L':'M')+(i/(pts.length-1)*w).toFixed(1)+' '+(hh-2-(v/mx)*(hh-4)).toFixed(1)).join('')}" fill="none" stroke="var(--series)" stroke-width="1.6"/></svg>`;
+  });
+}
+async function livePoll(){
+  try{ const r=await fetch('/api/status',{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); LV=await r.json(); LVerr=null; LVat=Date.now(); }
+  catch(e){ LVerr=String(e.message||e); }
+  const v=document.getElementById('view'); const y=scrollY;
+  v.innerHTML=(LV_VIEWS[S.view]||LV_VIEWS.overview)(); liveCharts(); scrollTo(0,y);
+  const ind=document.getElementById('livebadge'); if(ind) ind.textContent=LVerr?'not connected':'updated '+new Date(LVat).toLocaleTimeString();
+  setTimeout(livePoll,2000);
+}
+if(LIVE){
+  document.querySelector('.proto').innerHTML='<b>Live</b><span>Reading a running lakeshore pipeline ·</span><span id="livebadge">connecting…</span><span class="sp"></span><span class="hide-sm">Theme:</span><button data-theme-set="auto">Auto</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button>';
+  document.getElementById('view').removeAttribute('aria-live');
+  Object.assign(V, LV_VIEWS); drawCharts = liveCharts;
+}
+
 /* ---------- self-guided study: ?study=1 ---------- */
 const STUDY = new URLSearchParams(location.search).has('study');
 const TASKS = [
@@ -708,6 +767,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ let t
 { let t=new URLSearchParams(location.search).get('theme'); if(!t){ try{t=localStorage.getItem('lc-theme');}catch(e){} } setTheme(t||'auto'); }
 const qs=new URLSearchParams(location.search);
 setScenario(qs.get('s')||'healthy');
+if(LIVE){ S.scn='live'; livePoll(); }
 if(qs.get('v')){ S.view=qs.get('v'); if(qs.get('p')) S.phase=qs.get('p'); if(S.phase==='recovered'||S.phase==='verified'){RESUME=NOW+120;RECOVER_END=RESUME+120;} render(); if(qs.get('m')==='restart') openRestart(); }
 </script>
 </body>

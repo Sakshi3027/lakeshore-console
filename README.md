@@ -4,7 +4,7 @@ A UX case study: designing the control room for a change data capture pipeline, 
 
 When a data pipeline falls behind, the on-call engineer has three questions: is the data stale, where is it stuck, and is it safe to act? Today the answers are spread across five tools. The console puts them on one screen, in plain words.
 
-**[Read the case study](docs/case-study.md)** · **[Try the prototype](https://sakshi3027.github.io/lakeshore-console/prototype/)**
+**[Case study](https://sakshi3027.github.io/lakeshore-console/)** · **[Try the prototype](https://sakshi3027.github.io/lakeshore-console/prototype/)** · **[Design system](https://sakshi3027.github.io/lakeshore-console/design-system/)**
 
 | Phase | What's in it |
 |---|---|
@@ -14,6 +14,11 @@ When a data pipeline falls behind, the on-call engineer has three questions: is 
 | [4. Prototype](docs/04-prototype.md) | Clickable, on real lakeshore data, and what changed from the wireframes |
 | [5. Review and test plan](docs/05-review-and-test-plan.md) | Heuristic review with fixes, usability script, tasks, notes sheet |
 | [6. Test results and round 2](docs/06-test-results.md) | What the first tester showed, three fixes, before and after |
+| [7. Phone](docs/07-phone.md) | The incident flow at 390 px, and what it changed on the laptop |
+| [8. Accessibility](docs/08-accessibility.md) | axe-core audit, keyboard and screen reader fixes |
+| [9. Design system and dark mode](docs/09-design-system.md) | Status, colour, type, components, words |
+| [10. The alert](docs/10-alert.md) | The page that starts the incident, in chat and on the lock screen |
+| [11. Live](docs/11-live.md) | Wired to a running lakeshore pipeline, tested against a real outage |
 
 ## 1. Research
 
@@ -89,6 +94,39 @@ The first tester answered "is the data current?" in 8 seconds and understood tha
 
 **Recovery: catching up, then verify**
 ![Catching up](docs/img/hf-7b-catching-up.png)
+
+## 7. Phone
+
+The first screen Maya sees at 2 a.m. is her phone. On a phone, the cause and the actions come before the map, and the map turns vertical. [Details](docs/07-phone.md)
+
+![Phone screens](docs/img/mobile.png)
+
+## 8. Accessibility
+
+axe-core finds zero violations on all nine screens, in light and dark. A keyboard and screen reader review fixed nine more problems: rows that couldn't be reached with Tab, a dialog that let focus escape, charts that announced only a title, and others. [Audit](docs/08-accessibility.md)
+
+## 9. Design system and dark mode
+
+Every screen follows written rules: five statuses with a colour, an icon and a word; colour with contrast ratios; type; components; and words, with do and don't pairs from testing. Dark mode is designed separately, not inverted. [Design system page](https://sakshi3027.github.io/lakeshore-console/design-system/)
+
+![Dark mode](docs/img/dark-2-pipeline.png)
+
+## 10. The alert
+
+The incident starts with the page on Maya's phone, so the alert is designed too. It leads with impact, gives the cause and the first step, says no data is lost, and links straight into the incident. [Alert rules](docs/10-alert.md)
+
+![Alert](docs/img/alert.png)
+
+## 11. Live: wired to the real pipeline
+
+`live/serve.py` reads a running lakeshore every two seconds. `live/model.py`, which is tested, turns the readings into the console's language: which stage is the cause and which are only waiting. I stopped the catalog database in the lab and the console said exactly what the design promised. [Details](docs/11-live.md)
+
+![Live outage](docs/img/live-2-incident.png)
+
+```
+../lakeshore/.venv/bin/python live/serve.py      # then open http://localhost:8800/prototype/?live=1
+../lakeshore/.venv/bin/python -m pytest live/   # the cause-finding rules
+```
 
 ## Running it
 

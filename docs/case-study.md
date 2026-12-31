@@ -67,8 +67,16 @@ The lesson I'm keeping is that a status is only as trustworthy as its timestamp,
 
 More sessions on the round 2 design are in progress. [Full results](06-test-results.md)
 
+## Beyond the first round
+
+- **Phone.** The incident flow works at 390 px. The cause comes before the map, which also fixed the laptop's ordering. ([7](07-phone.md))
+- **Accessibility.** Zero axe-core violations in both themes, plus nine keyboard and screen reader fixes. ([8](08-accessibility.md))
+- **Design system and dark mode.** Written rules for status, colour, type, components and words. ([9](09-design-system.md))
+- **The alert.** Impact, cause, first step and a deep link, in chat and on the lock screen. ([10](10-alert.md))
+- **Live.** Connected to a running lakeshore. A real catalog outage produced exactly the headline the design promised. Real data also caught two flaws in the cause rules, both now fixed and tested. ([11](11-live.md))
+
 ## What I'd do next
 
-- Wire the prototype to `lakeshore status --json` so it shows a live pipeline instead of a recorded one.
 - Alert on freshness per table, linking straight to the incident view, which closes the first gap in the journey map.
-- A dark theme for the 2 a.m. use case, checked for contrast against the dark surface rather than flipped automatically.
+- More usability sessions on round 2, especially to see whether people now run verify after an incident.
+- Live verify from the console, so the Run verify button calls lakeshore instead of showing the command.
