@@ -1,0 +1,23 @@
+lakeshore Console test results (P1, self-guided, 2026-12-31)
+
+T1 ease 7/7, 8.1 s, 0 clicks
+  said: Hi, its up to date
+  clicked:
+T2 ease 7/7, 24.4 s, 0 clicks
+  said: there is a problem in the pipeline. writer is holding things up. and its showing all the three tables are 14 mins behind.
+  clicked:
+T3 ease 7/7, 54.3 s, 3 clicks
+  said: No, kafka and mirrors are good. kafka is holding 41,200 changes for writer and when the writer starts working again kafka will clear everythings
+  clicked: See what's wrong > Kafka > Incident
+T4 ease 7/7, 10.7 s, 0 clicks
+  said: I will fix the writer which is 14 min behind and it hasnt been committed since 2.14
+  clicked:
+T5 ease 7/7, 10.6 s, 0 clicks
+  said: the status is showing green and woeking and the side box of correctness is showing All 9 promises held Nothing lost, nothing doubled, mirrors equal Postgres. Last verify today at 01:00. and the pipeline is working in 5 stages all running
+  clicked:
+T6 ease 7/7, 5.4 s, 0 clicks
+  said: I dont know about this
+  clicked:
+
+Most confusing:
+One change:
