@@ -77,6 +77,6 @@ More sessions on the round 2 design are in progress. [Full results](06-test-resu
 
 ## What I'd do next
 
-- Alert on freshness per table, linking straight to the incident view, which closes the first gap in the journey map.
+- Send the designed alert for real from live mode, firing on freshness per table.
 - More usability sessions on round 2, especially to see whether people now run verify after an incident.
 - Live verify from the console, so the Run verify button calls lakeshore instead of showing the command.
